@@ -8,6 +8,7 @@ html{scroll-snap-type:y mandatory}
 body{font:15px/1.55 system-ui,-apple-system,sans-serif;color:#243244;background:#e3d2c7}
 .scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
 .snap-step{height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always}
+.snap{height:calc(var(--steps,5)*100dvh)}
 .ui{position:fixed;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:22px 18px 22px 46px}
 .ui>*{pointer-events:auto}
 .wrap{width:min(100%,760px);display:flex;flex-direction:column;gap:14px}
@@ -33,7 +34,7 @@ h1{font:600 clamp(30px,5.4vw,46px)/1 Georgia,"Times New Roman",serif;letter-spac
 .links a{color:inherit;text-underline-offset:4px}
 .rail{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none}
 .rail button{pointer-events:auto;width:22px;height:22px;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;position:relative}
-.rail button:not(:last-child)::before{content:"";position:absolute;top:100%;left:50%;width:1px;height:16px;background:rgba(185,107,98,.5);transform:translateX(-50%)}
+.rail button:not(:last-child)::before{content:"";position:absolute;top:100%;left:50%;width:1px;height:16px;background:linear-gradient(180deg,var(--dot,#b96b62),var(--dotnext,#b96b62));transform:translateX(-50%)}
 .rail button::after{content:"";width:9px;height:9px;border-radius:50%;background:transparent;border:1.7px solid var(--dot,#b96b62);transition:none}
 .rail button[aria-current="true"]::after{background:var(--dot,#b96b62);transform:scale(1.3);border-color:var(--dot,#b96b62)}
 .rail button:focus-visible::after{outline:2px solid #185e79;outline-offset:3px}
@@ -91,6 +92,8 @@ function paintScene(ctx,w,h){
  if(img.complete&&img.naturalWidth){const s=Math.max(w/img.naturalWidth,h/img.naturalHeight);const dw=img.naturalWidth*s,dh=img.naturalHeight*s;ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);}
  else{ctx.fillStyle=mode==='light'?'#e3d2c7':'#17181c';ctx.fillRect(0,0,w,h);}
 }
+const _STEPS=5;
+document.documentElement.style.setProperty('--steps',String(_STEPS));
 const projects=[
  {name:'user-management-api',desc:'Secure Spring Boot API with session-based auth, RBAC, email verification, password reset, rate limiting, and AI-assisted log analysis.',tags:['Java','Spring Boot','PostgreSQL'],status:'complete',state:'done',links:[['interactive architecture','../user-management-api/architecture-interactive.html'],['github','https://github.com/enlorik/user-management-api']]},
  {name:'pearl-proof',desc:'A C++17 math-checker language built with ANTLR4. Verifies mathematical equations by converting expressions to canonical polynomial form.',tags:['C++17','ANTLR4'],status:'complete',state:'done',links:[['project page','../pearl-proof/pearl-proof.html'],['github','https://github.com/enlorik/pearl-proof']]},
@@ -103,9 +106,10 @@ projects.forEach((p,i)=>{
  const sec=document.createElement('section');sec.className='snap-step';sec.id='step-'+i;sec.setAttribute('aria-hidden','true');snap.appendChild(sec);
  const b=document.createElement('button');b.type='button';b.title=p.name;b.setAttribute('aria-label',p.name);
  const t=projects.length>1?i/(projects.length-1):0;
- const mixc=(a,c)=>'#'+a.map((v,k)=>Math.round(v+(c[k]-v)*t).toString(16).padStart(2,'0')).join('');
- b.style.setProperty('--dot',mixc([125,58,52],[190,140,131]));
- b.addEventListener('click',()=>{skipUntil=Date.now()+250;const top=document.getElementById('step-'+i).offsetTop;window.scrollTo({top,behavior:'auto'});setIndex(i);setTimeout(()=>{skipUntil=0;onScroll();},260);});
+ const col=tt=>'#'+[125,58,52].map((v,k)=>Math.round(v+([190,140,131][k]-v)*tt).toString(16).padStart(2,'0')).join('');
+ b.style.setProperty('--dot',col(t));
+ if(i<projects.length-1)b.style.setProperty('--dotnext',col(i/(projects.length-1)+1/(projects.length-1)));
+ b.addEventListener('click',()=>{skipUntil=Date.now()+250;const top=document.getElementById('step-'+i).getBoundingClientRect().top+window.scrollY;window.scrollTo({top,behavior:'auto'});setIndex(i);setTimeout(()=>{skipUntil=0;onScroll();},260);});
  rail.appendChild(b);
 });
 function setIndex(i){
@@ -124,8 +128,9 @@ function setIndex(i){
 }
 function onScroll(){
  if(Date.now()<skipUntil)return;
- const step=document.querySelector('.snap-step').offsetHeight||window.innerHeight;
- setIndex(Math.round(window.scrollY/step));
+ let best=0,bd=Infinity;
+ for(let i=0;i<projects.length;i++){const s=document.getElementById('step-'+i);const d=Math.abs(s.getBoundingClientRect().top);if(d<bd){bd=d;best=i;}}
+ setIndex(best);
 }
 window.addEventListener('scroll',()=>requestAnimationFrame(onScroll),{passive:true});
 window.addEventListener('resize',onScroll);
