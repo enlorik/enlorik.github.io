@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>enlorik — projects</title>
+<link rel="stylesheet" href="./geometry.css"><link rel="stylesheet" href="./material.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html{background:#d9c5b7}body{font:15px/1.55 system-ui,-apple-system,sans-serif;color:#243244;background:#d9c5b7}
+.scene{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100lvh;z-index:0;display:block}
+.snap-step{height:100vh;height:100lvh;scroll-snap-align:start;scroll-snap-stop:always}.snap-step:last-child{height:100vh;height:100dvh}
+.ui{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:2;touch-action:none;pointer-events:none;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:22px 18px 22px 46px}
+.ui>*{pointer-events:auto}
+.wrap{width:min(100%,760px);display:flex;flex-direction:column;gap:14px}
+.stage [data-lens]{isolation:isolate;border-color:transparent;background:transparent}
+.ag-optical-layer{position:absolute;z-index:-1;pointer-events:none}
+.stage [data-lens]{transition:color .18s ease,box-shadow .18s ease,background-color .18s ease}
+.stage [data-lens] .ag-optical-layer.fading{animation:agfade .22s ease}@keyframes agfade{from{opacity:.85}to{opacity:1}}
+.head{padding:0 6px}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin:0;opacity:.72}
+h1{font:600 clamp(30px,5.4vw,46px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.9px;margin:4px 0 6px;color:#22303c}
+.desc{margin:0;max-width:60ch;font-size:13px;line-height:1.55;color:#2c3a46}
+.desc a{color:inherit;text-underline-offset:3px}
+.detail{border-radius:28px;padding:24px 26px 20px;display:flex;flex-direction:column;gap:10px;min-height:300px}
+.detail .kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.65;margin:0}
+.detail h2{font:600 clamp(24px,3.6vw,34px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.6px;margin:0}
+.detail p{margin:0;font-size:14.5px;line-height:1.6;max-width:56ch;opacity:.93}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.tag{font-size:11px;letter-spacing:.03em;padding:4px 11px;border-radius:999px;border:1px solid currentColor;opacity:.8}
+.status{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.status.done .dot{background:#2f8f6b;opacity:1}.status.wip .dot{background:#c08820;opacity:1}.status.started .dot{background:#b4633a;opacity:1}
+.links{display:flex;flex-wrap:wrap;gap:14px;margin-top:4px;font-size:13px;font-weight:550}
+.links a{color:inherit;text-underline-offset:4px}
+.rail{position:fixed;left:14px;top:50%;top:50lvh;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none}
+.rail button{pointer-events:auto;width:22px;height:22px;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;position:relative}
+.rail button:not(:last-child)::before{content:"";position:absolute;top:100%;left:50%;width:1px;height:16px;background:linear-gradient(180deg,var(--dot,#b96b62),var(--dotnext,#b96b62));transform:translateX(-50%)}
+.rail button::after{content:"";width:9px;height:9px;border-radius:50%;background:transparent;border:1.7px solid var(--dot,#b96b62);transition:none}
+.rail button[aria-current="true"]::after{background:var(--dot,#b96b62);transform:scale(1.3);border-color:var(--dot,#b96b62)}
+.rail button:focus-visible::after{outline:2px solid #185e79;outline-offset:3px}
+.rail button:hover::after{transform:scale(1.2)}
+.toggle{position:fixed;top:16px;right:16px;z-index:5;min-height:42px;padding:0 16px;border-radius:999px;font:550 12px/1 system-ui,sans-serif;color:inherit;cursor:pointer;border:0;background:transparent}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 6px;font-size:12px;color:#2c3a46;opacity:.85}
+footer a{color:inherit}
+body[data-theme=dark] h1,body[data-theme=dark] .desc,body[data-theme=dark] .eyebrow,body[data-theme=dark] footer{color:#f6ede7}
+@media(max-width:600px){
+ .ui{padding:16px 14px 18px 38px}
+ .head h1{font-size:32px}
+ .desc{font-size:12.5px}
+ .detail{padding:20px 18px 16px;border-radius:24px;min-height:300px}
+ .rail{left:6px;gap:12px}
+ .toggle{top:10px;right:10px}
+}
+</style></head><body>
+<canvas class="scene" id="scene" aria-hidden="true"></canvas>
+<div class="snap" id="snap"></div>
+<div class="stage ui" id="stage">
+ <button class="toggle" id="theme" data-glass data-lens="clear" data-radius="capsule" type="button">Dark</button>
+ <div class="wrap">
+  <header class="head">
+   <p class="eyebrow">Portfolio</p>
+   <h1>enlorik</h1>
+   <p class="desc">Backend engineer. Spring Boot, Python, C++. Building production-shaped systems with clean architecture and a quiet attention to detail. <a href="https://github.com/enlorik" target="_blank" rel="noopener">github.com/enlorik</a></p>
+  </header>
+
+  <article class="detail" id="detail" data-glass data-lens="regular" data-radius="28">
+   <p class="kicker" id="d-kicker">Project</p>
+   <h2 id="d-name"></h2>
+   <p id="d-desc"></p>
+   <div class="meta" id="d-tags"></div>
+   <div class="status" id="d-status"><span class="dot"></span><span id="d-status-text"></span></div>
+   <div class="links" id="d-links"></div>
+  </article>
+
+  <footer>
+   <span>enlorik &middot; <a href="https://github.com/enlorik" target="_blank" rel="noopener">github.com/enlorik</a></span>
+   <span>built with care</span>
+  </footer>
+ </div>
+ <nav class="rail" id="rail" aria-label="Projects"></nav>
+</div>
+<script type="module">
+import {mountGlassGeometry} from './geometry.mjs';
+import {mountGlassOptics} from './optics.mjs';
+import {mountGlassInteraction} from './interaction.mjs';
+const stage=document.querySelector('#stage'),scene=document.querySelector('#scene'),btn=document.querySelector('#theme');
+const rail=document.querySelector('#rail'),snap=document.querySelector('#snap');
+const imgs={light:new Image(),dark:new Image()};
+imgs.light.src='./bg-light.jpg';imgs.dark.src='./bg-dark.jpg';
+let mode='light',optics,geometry,current=-1,skipUntil=0;
+function paintScene(ctx,w,h){
+ const img=imgs[mode];
+ if(img.complete&&img.naturalWidth){const s=Math.max(w/img.naturalWidth,h/img.naturalHeight);const dw=img.naturalWidth*s,dh=img.naturalHeight*s;ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);}
+ else{ctx.fillStyle=mode==='light'?'#e3d2c7':'#17181c';ctx.fillRect(0,0,w,h);}
+}
+const _STEPS=5;
+document.documentElement.style.setProperty('--steps',String(_STEPS));
+const projects=[
+ {name:'user-management-api',desc:'Secure Spring Boot API with session-based auth, RBAC, email verification, password reset, rate limiting, and AI-assisted log analysis.',tags:['Java','Spring Boot','PostgreSQL'],status:'complete',state:'done',links:[['interactive architecture','../user-management-api/architecture-interactive.html'],['github','https://github.com/enlorik/user-management-api']]},
+ {name:'pearl-proof',desc:'A C++17 math-checker language built with ANTLR4. Verifies mathematical equations by converting expressions to canonical polynomial form.',tags:['C++17','ANTLR4'],status:'complete',state:'done',links:[['project page','../pearl-proof/pearl-proof.html'],['github','https://github.com/enlorik/pearl-proof']]},
+ {name:'Bepo',desc:'A local Python FastAPI memory engine — stores and searches memories with images, text notes, and GPS coordinates using CLIP embeddings.',tags:['Python','FastAPI','CLIP'],status:'in progress',state:'wip',links:[['project page','../bepo/bepo.html'],['github','https://github.com/enlorik/Bepo']]},
+ {name:'HDD',desc:'A React + Vite Codeforces dashboard — contest timeline, bounty board, and daily problem recommendations personalised to your rating.',tags:['React','Vite','JavaScript'],status:'in progress',state:'wip',links:[['project page','../HDD/HDD.html'],['github','https://github.com/enlorik/HDD']]},
+ {name:'doc-flow',desc:'Spring Boot backend for asynchronous document-processing jobs. Production-shaped foundation for managing users, projects, API keys, and job queues.',tags:['Java','Spring Boot'],status:'just started',state:'started',links:[['project page','../doc-flow/doc-flow.html'],['github','https://github.com/enlorik/doc-flow']]}
+];
+const el=id=>document.getElementById(id);
+projects.forEach((p,i)=>{
+ const b=document.createElement('button');b.type='button';b.title=p.name;b.setAttribute('aria-label',p.name);
+ const t=projects.length>1?i/(projects.length-1):0;
+ const col=tt=>'#'+[207,157,150].map((v,k)=>Math.round(v+([125,58,52][k]-v)*tt).toString(16).padStart(2,'0')).join('');
+ b.style.setProperty('--dot',col(t));
+ if(i<projects.length-1)b.style.setProperty('--dotnext',col(i/(projects.length-1)+1/(projects.length-1)));
+ b.addEventListener('click',()=>setIndex(i));
+ rail.appendChild(b);
+});
+function setIndex(i){
+ i=Math.max(0,Math.min(projects.length-1,i));
+ if(i===current)return;current=i;
+ const p=projects[i];
+ el('d-kicker').textContent='Project '+(i+1)+' / '+projects.length;
+ el('d-name').textContent=p.name;
+ el('d-desc').textContent=p.desc;
+ el('d-tags').innerHTML=p.tags.map(t=>'<span class="tag">'+t+'</span>').join('');
+ el('d-status').className='status '+p.state;
+ el('d-status-text').textContent=p.status;
+ el('d-links').innerHTML=p.links.map(([label,href])=>'<a href="'+href+'"'+(href.startsWith('http')?' target="_blank" rel="noopener"':'')+'>'+label+' ↗</a>').join('');
+ [...rail.children].forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
+ if(optics)optics.resetAppearance(document.getElementById('detail'));
+}
+const detail=document.querySelector('#detail');
+function go(d){const n=Math.max(0,Math.min(projects.length-1,current+d));if(n===current)return;setIndex(n);
+ const el=document.querySelector('#detail');el.animate([{opacity:.4,transform:'translateY('+(d>0?10:-10)+'px)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.2,.8,.2,1)'});}
+let ty=null,tt=0;
+window.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;ty=e.touches[0].clientY;tt=Date.now();},{passive:true});
+window.addEventListener('touchend',e=>{if(ty==null)return;const dy=e.changedTouches[0].clientY-ty;const dt=Date.now()-tt;ty=null;if(Math.abs(dy)>36&&dt<700)go(dy<0?1:-1);},{passive:true});
+window.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
+let wt=0;window.addEventListener('wheel',e=>{const now=Date.now();if(now<wt)return;if(Math.abs(e.deltaY)<12)return;wt=now+520;go(e.deltaY>0?1:-1);},{passive:true});
+window.addEventListener('keydown',e=>{if(['ArrowDown','PageDown'].includes(e.key)){e.preventDefault();go(1);}else if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1);}});
+setIndex(0);
+function start(){
+ geometry=mountGlassGeometry(document);
+ optics=mountGlassOptics(stage,scene,geometry,{paintScene,cacheScene:true});
+ mountGlassInteraction(stage,optics);
+ const mo=new MutationObserver(ms=>{for(const m of ms){if(m.attributeName==='data-appearance'){const c=m.target.querySelector(':scope > .ag-optical-layer');if(c){c.classList.remove('fading');void c.offsetWidth;c.classList.add('fading');}}}});
+ for(const e of stage.querySelectorAll('[data-lens]'))mo.observe(e,{attributes:true,attributeFilter:['data-appearance']});
+ document.body.dataset.theme=mode;
+ btn.textContent=mode==='light'?'Dark':'Light';
+ btn.addEventListener('click',()=>{mode=mode==='light'?'dark':'light';document.body.dataset.theme=mode;btn.textContent=mode==='light'?'Dark':'Light';optics.resetAppearance();optics.invalidate();});
+ for(const im of Object.values(imgs))im.addEventListener('load',()=>{optics.resetAppearance();optics.invalidate();});
+}
+if(imgs.light.complete&&imgs.light.naturalWidth)start();else imgs.light.addEventListener('load',start,{once:true});
+</script>
+</body></html>
