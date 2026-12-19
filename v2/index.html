@@ -109,7 +109,7 @@ projects.forEach((p,i)=>{
 });
 const detail=document.querySelector('#detail'),dc=document.querySelector('#dcontent');
 let cur=-1,animating=false;
-const pageHTML=i=>{const p=projects[i];return '<h2>'+p.name+'</h2><p>'+p.desc+'</p><div class="meta">'+p.tags.map(t=>'<span class="tag">'+t+'</span>').join('')+'</div><div class="status '+p.state+'"><span class="dot"></span><span>'+p.status+'</span></div><div class="links">'+p.links.map(([l,h])=>'<a href="'+h+'"'+(h.startsWith('http')?' target="_blank" rel="noopener"':'')+'>'+l+' ↗</a>').join('')+'</div>';};
+const pageHTML=i=>{const p=projects[i];return '<h2>'+p.name+'</h2><p>'+p.desc+'</p><div class="meta">'+p.tags.map(t=>'<span class="tag">'+t+'</span>').join('')+'</div><div class="status '+p.state+'"><span class="dot"></span><span>'+p.status+'</span></div><div class="links">'+p.links.map(([l,h])=>'<a href="'+h+'"'+(h.startsWith('http')?' target="_blank" rel="noopener"':'')+'>'+l+'</a>').join('')+'</div>';};
 const mkPage=i=>{const d=document.createElement('div');d.className='page';d.innerHTML=pageHTML(i);return d;};
 const Hgt=()=>dc.clientHeight||250;
 function fitHeight(){
