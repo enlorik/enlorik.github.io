@@ -9,7 +9,7 @@ const stage=document.querySelector('#stage'),scene=stage.querySelector('.scene')
 function paintScene(ctx,w,h){
  const img=window.__bg||(window.__bg=new Image());if(!img.src)img.src='./bg-b.jpg';
  if(img.complete&&img.naturalWidth){const s=Math.max(w/img.naturalWidth,h/img.naturalHeight);const dw=img.naturalWidth*s,dh=img.naturalHeight*s;ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);}
- else{ctx.fillStyle='#e3d2c7';ctx.fillRect(0,0,w,h);}
+ else{ctx.fillStyle='#d4b9a8';ctx.fillRect(0,0,w,h);}
 }
 window.geometry=mountGlassGeometry(document);
 (()=>{const img=window.__bg=new Image();img.onload=()=>{if(window.optics){window.optics.resetAppearance();window.optics.invalidate();}};img.src='./bg-b.jpg';})();
