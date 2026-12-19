@@ -106,7 +106,7 @@ projects.forEach((p,i)=>{
  const sec=document.createElement('section');sec.className='snap-step';sec.id='step-'+i;sec.setAttribute('aria-hidden','true');snap.appendChild(sec);
  const b=document.createElement('button');b.type='button';b.title=p.name;b.setAttribute('aria-label',p.name);
  const t=projects.length>1?i/(projects.length-1):0;
- const col=tt=>'#'+[125,58,52].map((v,k)=>Math.round(v+([190,140,131][k]-v)*tt).toString(16).padStart(2,'0')).join('');
+ const col=tt=>'#'+[207,157,150].map((v,k)=>Math.round(v+([125,58,52][k]-v)*tt).toString(16).padStart(2,'0')).join('');
  b.style.setProperty('--dot',col(t));
  if(i<projects.length-1)b.style.setProperty('--dotnext',col(i/(projects.length-1)+1/(projects.length-1)));
  b.addEventListener('click',()=>{skipUntil=Date.now()+250;const top=document.getElementById('step-'+i).getBoundingClientRect().top+window.scrollY;window.scrollTo({top,behavior:'auto'});setIndex(i);setTimeout(()=>{skipUntil=0;onScroll();},260);});
