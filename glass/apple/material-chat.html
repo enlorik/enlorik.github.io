@@ -23,4 +23,7 @@ trigger.addEventListener('click',()=>setOpen(plane.dataset.open!=='true'));
 plane.addEventListener('keydown',e=>{if(e.key==='Escape'){setOpen(false);trigger.focus();}});
 menu.addEventListener('click',e=>{if(e.target.matches('button')){trigger.firstChild.textContent=e.target.textContent+' ';setOpen(false);trigger.focus();}});
 for(const [id,value] of [['on',1],['off',0]])document.getElementById(id).onclick=()=>{optics.setStrength(value);for(const el of document.querySelectorAll('.toolbar button'))el.setAttribute('aria-pressed',String(el.id===id));};
+
+let __raf=0;
+window.addEventListener('scroll',()=>{if(__raf)return;__raf=requestAnimationFrame(()=>{__raf=0;optics.resetAppearance();});},{passive:true});
 </script></body></html>
