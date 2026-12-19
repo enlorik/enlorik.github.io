@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>enlorik — projects</title>
+<link rel="stylesheet" href="./geometry.css"><link rel="stylesheet" href="./material.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.55 system-ui,-apple-system,sans-serif;color:#243244;background:#e3d2c7;min-height:100vh}
+.scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+.stage{position:relative;z-index:1;min-height:100vh}
+main{max-width:980px;margin:0 auto;padding:56px 22px 90px;display:flex;flex-direction:column;gap:26px}
+.stage [data-lens]{isolation:isolate;border-color:transparent;background:transparent}
+.hero{padding:34px 34px 30px;border-radius:34px;display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin:0;opacity:.72}
+h1{font:600 clamp(40px,7vw,64px)/1 Georgia,"Times New Roman",serif;letter-spacing:-1.2px;margin:2px 0 6px}
+.desc{margin:0;max-width:56ch;font-size:15px;line-height:1.6;opacity:.92}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pill{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;font:550 13px/1 system-ui,sans-serif;letter-spacing:.02em;color:inherit}
+.section{display:flex;align-items:baseline;gap:12px;margin-top:10px;padding:0 6px;color:#33414c}
+.section h2{font:600 12px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;margin:0;opacity:.8}
+.section span{font-size:12px;opacity:.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{padding:22px 22px 18px;border-radius:26px;display:flex;flex-direction:column;gap:10px;min-height:180px}
+.card h3{font:600 20px/1.15 Georgia,"Times New Roman",serif;letter-spacing:-.3px;margin:0}
+.card h3 a{color:inherit;text-decoration:none}
+.card h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.card p{margin:0;font-size:13px;line-height:1.55;opacity:.9;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;letter-spacing:.03em;padding:4px 10px;border-radius:999px;border:1px solid currentColor;opacity:.75}
+.status{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.05em;margin-top:2px;opacity:.9}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.75}
+.status.done .dot{background:#2f8f6b;opacity:1}.status.wip .dot{background:#c08820;opacity:1}.status.started .dot{background:#b4633a;opacity:1}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 8px 0;font-size:12px;opacity:.78}
+footer a{color:inherit}
+.toggle{position:fixed;top:16px;right:16px;z-index:5;min-height:42px;padding:0 16px;border-radius:999px;font:550 12px/1 system-ui,sans-serif;color:inherit;cursor:pointer;border:0;background:transparent}
+@media(max-width:600px){main{padding:26px 14px 70px;gap:18px}.hero{padding:24px 22px 22px;border-radius:28px}.card{padding:18px 18px 15px;border-radius:22px;min-height:160px}.section{padding:0 2px}.toggle{top:10px;right:10px}}
+</style></head>
+<body>
+<canvas class="scene" id="scene" aria-hidden="true"></canvas>
+<div class="stage" id="stage">
+ <button class="toggle" id="theme" data-glass data-lens="clear" data-radius="capsule" type="button">Dark</button>
+ <main>
+  <header class="hero" data-glass data-lens="regular" data-radius="34">
+   <p class="eyebrow">Portfolio</p>
+   <h1>enlorik</h1>
+   <p class="desc">Backend engineer. Spring Boot, Python, C++. Building production-shaped systems with clean architecture and a quiet attention to detail.</p>
+   <div class="links"><a class="pill" href="https://github.com/enlorik" target="_blank" rel="noopener">github.com/enlorik ↗</a></div>
+  </header>
+
+  <div class="section"><h2>Projects</h2><span>5</span></div>
+
+  <div class="grid">
+   <article class="card" data-glass data-lens="regular" data-radius="26">
+    <h3>user-management-api</h3>
+    <p>Secure Spring Boot API with session-based auth, RBAC, email verification, password reset, rate limiting, and AI-assisted log analysis.</p>
+    <div class="tags"><span class="tag">Java</span><span class="tag">Spring Boot</span><span class="tag">PostgreSQL</span></div>
+    <div class="status done"><span class="dot"></span>complete</div>
+   </article>
+
+   <article class="card" data-glass data-lens="regular" data-radius="26">
+    <h3><a href="https://github.com/enlorik/pearl-proof" target="_blank" rel="noopener">pearl-proof</a></h3>
+    <p>A C++17 math-checker language built with ANTLR4. Verifies mathematical equations by converting expressions to canonical polynomial form.</p>
+    <div class="tags"><span class="tag">C++17</span><span class="tag">ANTLR4</span></div>
+    <div class="status done"><span class="dot"></span>complete</div>
+   </article>
+
+   <article class="card" data-glass data-lens="regular" data-radius="26">
+    <h3><a href="https://github.com/enlorik/Bepo" target="_blank" rel="noopener">Bepo</a></h3>
+    <p>A local Python FastAPI memory engine — stores and searches memories with images, text notes, and GPS coordinates using CLIP embeddings.</p>
+    <div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">CLIP</span></div>
+    <div class="status wip"><span class="dot"></span>in progress</div>
+   </article>
+
+   <article class="card" data-glass data-lens="regular" data-radius="26">
+    <h3><a href="https://github.com/enlorik/HDD" target="_blank" rel="noopener">HDD</a></h3>
+    <p>A React + Vite Codeforces dashboard — contest timeline, bounty board, and daily problem recommendations personalised to your rating.</p>
+    <div class="tags"><span class="tag">React</span><span class="tag">Vite</span><span class="tag">JavaScript</span></div>
+    <div class="status wip"><span class="dot"></span>in progress</div>
+   </article>
+
+   <article class="card" data-glass data-lens="regular" data-radius="26">
+    <h3><a href="https://github.com/enlorik/doc-flow" target="_blank" rel="noopener">doc-flow</a></h3>
+    <p>Spring Boot backend for asynchronous document-processing jobs. Production-shaped foundation for managing users, projects, API keys, and job queues.</p>
+    <div class="tags"><span class="tag">Java</span><span class="tag">Spring Boot</span></div>
+    <div class="status started"><span class="dot"></span>just started</div>
+   </article>
+  </div>
+
+  <footer>
+   <span>enlorik &middot; <a href="https://github.com/enlorik" target="_blank" rel="noopener">github.com/enlorik</a></span>
+   <span>built with care</span>
+  </footer>
+ </main>
+</div>
+<script type="module">
+import {mountGlassGeometry} from './geometry.mjs';
+import {mountGlassOptics} from './optics.mjs';
+import {mountGlassInteraction} from './interaction.mjs';
+const stage=document.querySelector('#stage'),scene=document.querySelector('#scene'),btn=document.querySelector('#theme');
+const imgs={light:new Image(),dark:new Image()};
+imgs.light.src='./bg-light.jpg';imgs.dark.src='./bg-dark.jpg';
+let mode='light';
+function paintScene(ctx,w,h){
+ const img=imgs[mode];
+ if(img.complete&&img.naturalWidth){const s=Math.max(w/img.naturalWidth,h/img.naturalHeight);const dw=img.naturalWidth*s,dh=img.naturalHeight*s;ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);}
+ else{ctx.fillStyle=mode==='light'?'#e3d2c7':'#17181c';ctx.fillRect(0,0,w,h);}
+}
+let optics,geometry;
+function start(){
+ geometry=mountGlassGeometry(document);
+ optics=mountGlassOptics(stage,scene,geometry,{paintScene,cacheScene:true});
+ mountGlassInteraction(stage,optics);
+ document.body.dataset.theme=mode;
+ btn.textContent=mode==='light'?'Dark':'Light';
+ btn.addEventListener('click',()=>{
+  mode=mode==='light'?'dark':'light';
+  document.body.dataset.theme=mode;
+  btn.textContent=mode==='light'?'Dark':'Light';
+  optics.resetAppearance();optics.invalidate();
+ });
+ for(const im of Object.values(imgs))im.addEventListener('load',()=>{optics.resetAppearance();optics.invalidate();});
+}
+if(imgs.light.complete&&imgs.light.naturalWidth)start();else imgs.light.addEventListener('load',start,{once:true});
+</script>
+</body></html>
