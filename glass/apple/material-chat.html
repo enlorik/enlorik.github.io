@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glass · Chat bubbles over still background</title><link rel="stylesheet" href="geometry.css"><link rel="stylesheet" href="material.css"><style>
+*{box-sizing:border-box}html,body{margin:0}body{background:#1a1a1e;font:15px/1.4 system-ui,-apple-system,sans-serif;color:#fff}
+.stage{position:relative;min-height:100vh;pointer-events:none}
+.scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+.chat{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:26px 18px 120px;display:flex;flex-direction:column;gap:14px;pointer-events:auto}
+.row{display:flex}
+.row.in{justify-content:flex-start}
+.row.out{justify-content:flex-end}
+.msg{max-width:78%;min-height:46px;padding:12px 17px;border-radius:20px;font-size:15px;line-height:1.35;display:flex;align-items:center;cursor:default;user-select:none}
+.msg.tiny{max-width:44%;font-size:14px;padding:10px 15px}
+.msg.big{max-width:86%;min-height:78px;padding:15px 18px;align-items:flex-start;border-radius:22px;flex-direction:column;gap:4px}
+.msg.big strong{font-size:15px;font-weight:600}
+.msg.big span{font-size:13px;opacity:.9}
+.msg .emoji{font-size:22px}
+.stage [data-lens]{isolation:isolate;border-color:transparent;background:transparent}
+.spacer{height:34px}
+.dot{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:20px;cursor:default;user-select:none}
+</style></head><body>
+<div class="stage" id="stage">
+ <canvas class="scene" id="scene" aria-hidden="true"></canvas>
+ <div class="chat">
+  <div class="row in"><div class="msg" data-glass data-lens="regular" data-radius="20">morning ☀️</div></div>
+  <div class="row out"><div class="msg tiny" data-glass data-lens="clear" data-radius="18">you up?</div></div>
+  <div class="row in"><div class="msg big" data-glass data-lens="regular" data-radius="22"><strong>Clear by design</strong><span>Light bends around the same concentric edge</span></div></div>
+  <div class="row out"><div class="dot" data-glass data-lens="clear" data-radius="capsule" aria-label="Add">＋</div></div>
+  <div class="spacer"></div>
+  <div class="row in"><div class="msg" data-glass data-lens="regular" data-radius="20">okay this looks unreal</div></div>
+  <div class="row out"><div class="msg big" data-glass data-lens="regular" data-radius="22"><strong>Adaptive contrast</strong><span>Surface tint and shadow respond to this scene</span></div></div>
+  <div class="row out"><div class="msg" data-glass data-lens="clear" data-radius="20">keep scrolling</div></div>
+  <div class="spacer"></div>
+  <div class="row in"><div class="msg big" data-glass data-lens="regular" data-radius="22"><strong>Still surface</strong><span>The background never moves — the bubbles do</span></div></div>
+  <div class="row in"><div class="msg tiny" data-glass data-lens="regular" data-radius="18">nice 😌</div></div>
+  <div class="spacer"></div>
+  <div class="row out"><div class="msg big" data-glass data-lens="regular" data-radius="22"><strong>Last one</strong><span>Scroll back up and watch it change</span></div></div>
+ </div>
+</div>
+<script type="module">
+import {mountGlassGeometry} from './geometry.mjs';
+import {mountGlassOptics} from './optics.mjs';
+import {mountGlassInteraction} from './interaction.mjs';
+import {createWebGLSceneBackend} from './webgl-renderer.mjs';
+const stage=document.querySelector('#stage'),scene=document.querySelector('#scene');
+const bg=new Image();let ready=false;
+bg.onload=()=>{ready=true;window.optics?.invalidate();};
+bg.src='./chat-background.jpg';
+function paintScene(ctx,w,h){
+ if(ready&&bg.naturalWidth){
+  // Zoomed-in cover crop, centred; stays completely still.
+  const s=Math.max(w/bg.naturalWidth,h/bg.naturalHeight)*1.25;
+  const dw=bg.naturalWidth*s,dh=bg.naturalHeight*s;
+  ctx.drawImage(bg,(w-dw)/2,(h-dh)/2,dw,dh);
+ }else{const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1b1b1f');g.addColorStop(.5,'#d99a8f');g.addColorStop(1,'#9fb4b8');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
+}
+window.geometry=mountGlassGeometry(document);
+const useGPU=new URLSearchParams(location.search).get('backend')==='webgl2';
+window.webglBackend=useGPU?createWebGLSceneBackend():null;
+window.optics=mountGlassOptics(stage,scene,geometry,{paintScene,cacheScene:true,...(webglBackend?{backend:webglBackend}:{})});
+window.interaction=mountGlassInteraction(stage,optics);
+</script></body></html>
