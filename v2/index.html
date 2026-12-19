@@ -127,11 +127,22 @@ function paint(i){cur=i;dc.innerHTML='';dc.appendChild(mkPage(i));dc.style.trans
 function setIndex(i){i=Math.max(0,Math.min(projects.length-1,i));if(i===cur)return;paint(i);}
 function clearExtra(){for(const p of [...dc.querySelectorAll('.page[data-tmp]')])p.remove();}
 function ensureNeighbor(dir,i){const n=i+dir;if(n<0||n>=projects.length)return null;let p=dc.querySelector('.page[data-tmp="'+dir+'"]');if(p)return p;p=mkPage(n);p.dataset.tmp=String(dir);p.style.transform='translateY('+(dir*Hgt())+'px)';dc.appendChild(p);return p;}
+
+function springFrames(from,to,vel){
+ const N=44,T=560; const raw=t=>{const k=7.5;return 1-(1+k*t)*Math.exp(-k*t);}; const end=raw(1);
+ const frames=[];
+ for(let i=0;i<=N;i++){const p=i/N;let e=raw(p)/end;
+  if(vel){const v0=Math.max(-6,Math.min(6,vel*0.12));e+=v0*p*Math.exp(-8*p)*0.35;}
+  const y=from+(to-from)*e;
+  frames.push({transform:'translateY('+y.toFixed(1)+'px)'});
+ }
+ return frames;
+}
 function slideTo(n){
  if(animating||n===cur||n<0||n>=projects.length)return;
  animating=true;const dir=n>cur?1:-1;setRail(n);ensureNeighbor(dir,cur);
  const tgt=-dir*Hgt();
- const a=dc.animate([{transform:'translateY(0)'},{transform:'translateY('+tgt+'px)'}],{duration:340,easing:'cubic-bezier(.2,.85,.25,1)'});
+ const a=dc.animate(springFrames(0,tgt,0),{duration:560,easing:'linear'});
  a.onfinish=()=>{paint(n);animating=false;};
 }
 function go(d){slideTo(cur+d);}
@@ -153,11 +164,11 @@ window.addEventListener('touchend',()=>{
  target=Math.max(0,Math.min(projects.length-1,target));
  if(target===cur){
   setRail(cur);
-  const a=dc.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:Math.min(300,170+Math.abs(dy)*0.4),easing:'cubic-bezier(.2,.8,.2,1)'});
+  const a=dc.animate(springFrames(dy,0,v),{duration:460,easing:'linear'});
   a.onfinish=()=>{clearExtra();dc.style.transform='';};
  }else{
   animating=true;const dir=target>cur?1:-1;setRail(target);ensureNeighbor(dir,cur);const tgt=-dir*Hgt();
-  const a=dc.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY('+tgt+'px)'}],{duration:Math.min(420,230+Math.abs(tgt-dy)*0.2),easing:'cubic-bezier(.16,.84,.3,1)'});
+  const a=dc.animate(springFrames(dy,tgt,v),{duration:560,easing:'linear'});
   a.onfinish=()=>{paint(target);animating=false;};
  }
 },{passive:true});
