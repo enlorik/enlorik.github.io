@@ -127,7 +127,7 @@ function setIndex(i){
 }
 const detail=document.querySelector('#detail');
 function go(d){const n=Math.max(0,Math.min(projects.length-1,current+d));if(n===current)return;setIndex(n);
- const el=document.querySelector('#detail');el.animate([{opacity:.4,transform:'translateY('+(d>0?10:-10)+'px)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.2,.8,.2,1)'});}
+ const el=document.querySelector('#detail');el.animate([{opacity:0,transform:'translateY('+(d>0?14:-14)+'px) scale(.985)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});}
 let ty=null,tt=0;
 window.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;ty=e.touches[0].clientY;tt=Date.now();},{passive:true});
 window.addEventListener('touchend',e=>{if(ty==null)return;const dy=e.changedTouches[0].clientY-ty;const dt=Date.now()-tt;ty=null;if(Math.abs(dy)>36&&dt<700)go(dy<0?1:-1);},{passive:true});
