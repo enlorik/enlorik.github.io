@@ -129,7 +129,7 @@ function clearExtra(){for(const p of [...dc.querySelectorAll('.page[data-tmp]')]
 function ensureNeighbor(dir,i){const n=i+dir;if(n<0||n>=projects.length)return null;let p=dc.querySelector('.page[data-tmp="'+dir+'"]');if(p)return p;p=mkPage(n);p.dataset.tmp=String(dir);p.style.transform='translateY('+(dir*Hgt())+'px)';dc.appendChild(p);return p;}
 
 function springFrames(from,to,vel){
- const N=44,T=560; const raw=t=>{const k=7.5;return 1-(1+k*t)*Math.exp(-k*t);}; const end=raw(1);
+ const N=48,T=640; const raw=t=>{const k=5.8;return 1-(1+k*t)*Math.exp(-k*t);}; const end=raw(1);
  const frames=[];
  for(let i=0;i<=N;i++){const p=i/N;let e=raw(p)/end;
   e=Math.min(1,e);
@@ -142,7 +142,7 @@ function slideTo(n){
  if(animating||n===cur||n<0||n>=projects.length)return;
  animating=true;const dir=n>cur?1:-1;setRail(n);ensureNeighbor(dir,cur);
  const tgt=-dir*Hgt();
- const a=dc.animate(springFrames(0,tgt,0),{duration:560,easing:'linear'});
+ const a=dc.animate(springFrames(0,tgt,0),{duration:640,easing:'linear'});
  a.onfinish=()=>{paint(n);animating=false;};
 }
 function go(d){slideTo(cur+d);}
@@ -168,7 +168,7 @@ window.addEventListener('touchend',()=>{
   a.onfinish=()=>{clearExtra();dc.style.transform='';};
  }else{
   animating=true;const dir=target>cur?1:-1;setRail(target);ensureNeighbor(dir,cur);const tgt=-dir*Hgt();
-  const a=dc.animate(springFrames(dy,tgt,v),{duration:560,easing:'linear'});
+  const a=dc.animate(springFrames(dy,tgt,v),{duration:640,easing:'linear'});
   a.onfinish=()=>{paint(target);animating=false;};
  }
 },{passive:true});
