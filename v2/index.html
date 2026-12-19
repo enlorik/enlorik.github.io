@@ -17,11 +17,14 @@ main{max-width:1000px;margin:0 auto;padding:44px 20px 70px;display:flex;flex-dir
 h1{font:600 clamp(38px,6vw,56px)/1 Georgia,"Times New Roman",serif;letter-spacing:-1.1px;margin:4px 0 8px}
 .desc{margin:0;max-width:58ch;font-size:14px;line-height:1.6;opacity:.92}
 .layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
-.nav{border-radius:26px;padding:10px;display:flex;flex-direction:column;gap:4px}
-.nav button{appearance:none;border:0;background:transparent;color:inherit;font:550 14px/1.2 system-ui,sans-serif;text-align:left;padding:12px 14px;border-radius:15px;cursor:pointer;min-height:44px}
-.nav button:hover{background:rgba(255,255,255,.14)}
+.nav{display:flex;flex-direction:column;gap:2px;padding:6px 0;color:#2a3540}
+.nav button{appearance:none;border:0;background:transparent;color:inherit;font:550 14px/1.2 system-ui,sans-serif;text-align:left;padding:12px 12px;border-radius:12px;cursor:pointer;min-height:44px}
+.nav button:hover{background:rgba(0,0,0,.05)}
 .nav button[aria-current="true"]{text-decoration:underline;text-underline-offset:4px;font-weight:650}
 .nav button:focus-visible{outline:2px solid #185e79;outline-offset:2px}
+.menu-btn{display:none}
+.scrim{position:fixed;inset:0;background:rgba(25,20,18,.34);z-index:19;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.open{opacity:1;pointer-events:auto}
 .detail{border-radius:28px;padding:26px 26px 22px;display:flex;flex-direction:column;gap:12px;min-height:330px}
 .detail .kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.65;margin:0}
 .detail h2{font:600 clamp(24px,3.4vw,34px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.6px;margin:0}
@@ -37,11 +40,13 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 footer a{color:inherit}
 .toggle{position:fixed;top:16px;right:16px;z-index:5;min-height:42px;padding:0 16px;border-radius:999px;font:550 12px/1 system-ui,sans-serif;color:inherit;cursor:pointer;border:0;background:transparent}
 @media(max-width:680px){
- main{padding:26px 14px 56px;gap:16px}
+ main{padding:26px 14px 56px;gap:14px}
  .layout{grid-template-columns:1fr;gap:12px}
- .nav{flex-direction:row;overflow-x:auto;gap:6px;padding:8px;-webkit-overflow-scrolling:touch}
- .nav button{white-space:nowrap;flex:0 0 auto;border-radius:999px;padding:11px 16px}
- .detail{padding:20px 20px 18px;border-radius:24px;min-height:300px}
+ .menu-btn{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:transparent;font:550 14px/1 system-ui,sans-serif;color:inherit;cursor:pointer}
+ .nav{position:fixed;top:0;left:0;bottom:0;width:min(80vw,290px);z-index:20;background:#f5f0ea;color:#2a3540;padding:20px 14px;overflow-y:auto;transform:translateX(-104%);transition:transform .26s cubic-bezier(.2,.8,.2,1);box-shadow:16px 0 40px rgba(20,14,10,.18)}
+ .nav.open{transform:none}
+ .nav .nav-title{font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.55;padding:4px 12px 10px}
+ .detail{padding:20px 20px 18px;border-radius:24px;min-height:280px}
  .toggle{top:10px;right:10px}
 }
 </style></head>
@@ -57,7 +62,9 @@ footer a{color:inherit}
   </header>
 
   <div class="layout">
-   <nav class="nav" id="nav" data-glass data-lens="regular" data-radius="26" aria-label="Projects"></nav>
+   <button class="menu-btn" id="menuBtn" data-glass data-lens="clear" data-radius="capsule" aria-expanded="false" aria-controls="nav" type="button">Projects ▾</button>
+   <div class="scrim" id="scrim"></div>
+   <nav class="nav" id="nav" aria-label="Projects"><div class="nav-title">Projects</div></nav>
 
    <article class="detail" id="detail" data-glass data-lens="regular" data-radius="28">
     <p class="kicker" id="d-kicker">Project</p>
@@ -109,7 +116,12 @@ function render(i){
  [...nav.children].forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
  if(optics)optics.invalidate();
 }
-projects.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=p.name;b.addEventListener('click',()=>render(i));nav.appendChild(b);});
+const menuBtn=document.querySelector('#menuBtn'),scrim=document.querySelector('#scrim');
+function setOpen(o){nav.classList.toggle('open',o);scrim.classList.toggle('open',o);menuBtn.setAttribute('aria-expanded',String(o));}
+menuBtn.addEventListener('click',()=>setOpen(!nav.classList.contains('open')));
+scrim.addEventListener('click',()=>setOpen(false));
+window.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
+projects.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=p.name;b.addEventListener('click',()=>{render(i);setOpen(false)});nav.appendChild(b);});
 render(0);
 function start(){
  geometry=mountGlassGeometry(document);
