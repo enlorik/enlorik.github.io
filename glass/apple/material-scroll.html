@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glass · Scroll study</title><link rel="stylesheet" href="geometry.css"><link rel="stylesheet" href="material.css"><style>
+*{box-sizing:border-box}html,body{margin:0}body{background:#f4f4f5;font:15px/1.45 system-ui,sans-serif;color:#243244}main{max-width:900px;margin:auto;padding:28px 20px}h1{font-size:30px;font-weight:550;letter-spacing:-.7px;margin:4px 0 8px}p{margin:0}.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase}.scrollwrap{position:relative;height:320vh;margin-top:24px}.stage{position:sticky;top:14px;isolation:isolate;overflow:hidden;border-radius:28px;height:calc(100vh - 28px);min-height:520px;display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:58px 32px;align-content:center}.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.sample{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;min-width:0}.sample h2{color:#fff;font-size:12px;letter-spacing:1px;text-transform:uppercase;text-shadow:0 1px 5px #0008;margin:0}.sample:first-of-type h2{color:#34445b;text-shadow:none}.sample button{width:min(100%,240px);font-size:18px}.sample .lens-card{width:100%;padding:22px;min-height:124px}.lens-card strong{font-size:20px;font-weight:550}.lens-card p{margin-top:5px;font-size:14px}.stage [data-lens]{isolation:isolate;border-color:transparent;background:transparent}.ag-optical-layer{position:absolute;z-index:-1;pointer-events:none}.scroll-hint{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:12px;letter-spacing:.4px;color:#fff;text-shadow:0 1px 6px #0009;pointer-events:none;transition:opacity .25s}.scroll-hint.hide{opacity:0}.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}.toolbar button{font:inherit;padding:8px 16px;border:1px solid #ccd3de;border-radius:18px;background:white;cursor:pointer}.toolbar button[aria-pressed=true]{background:#dae6ef}.note{font-size:13px;margin-top:18px;color:#526174}@media(max-width:600px){main{padding:18px 12px}.stage{grid-template-columns:1fr;gap:36px;padding:28px 22px;min-height:560px;height:calc(100dvh - 28px)}h1{font-size:24px}.sample{gap:16px}}
+@media(prefers-reduced-motion:reduce){.scroll-hint{transition:none}}
+</style></head><body><main><div class="eyebrow">Material laboratory / 03b</div><h1>A little light. A living surface.</h1><p>Rounded controls, quiet reflections, light that responds to you.</p><div class="scrollwrap" id="wrap"><div class="stage" id="stage"><canvas class="scene" aria-hidden="true"></canvas><div class="sample"><h2>Light environment</h2><div class="morph-plane" data-glass data-lens="regular" data-radius="26" data-open="false"><button class="morph-trigger" aria-expanded="false" aria-controls="glass-menu">Open controls <span aria-hidden="true">＋</span></button><div class="morph-content" id="glass-menu" hidden><button class="menu-action">Focus</button><button class="menu-action">Explore</button><button class="menu-action">Rest</button></div></div><section class="lens-card" data-glass data-lens="regular" data-radius="30"><strong>Clear by design</strong><p>Light bends around the same concentric edge.</p></section></div><div class="sample"><h2>Dark environment</h2><button data-glass data-lens="clear" data-radius="capsule">Continue</button><section class="lens-card" data-glass data-lens="regular" data-radius="30"><strong>Adaptive contrast</strong><p>Surface tint and shadow respond to this scene.</p></section></div><div class="scroll-hint" id="hint">Scroll to move the light ↓</div></div></div><div class="toolbar"><button id="on" aria-pressed="true">Refraction on</button><button id="off" aria-pressed="false">Refraction off</button></div><p class="note">Scroll through the page: the scene behind the glass drifts from morning coast to rose dusk, night and back to sunrise, so the same lenses bend different light. Press a control to illuminate it. Open controls to expand the same glass surface.</p></main><script type="module">
+import {mountGlassGeometry} from './geometry.mjs';
+import {mountGlassOptics} from './optics.mjs';
+import {mountGlassInteraction} from './interaction.mjs';
+import {createWebGLSceneBackend} from './webgl-renderer.mjs';
+const stage=document.querySelector('#stage'),scene=stage.querySelector('.scene'),wrap=document.querySelector('#wrap'),hint=document.querySelector('#hint');
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const SCENES=[
+ {g:['#eef5f0','#c9dedc','#b5d3db'],c:['#f4fbf7','#8ab9c4','#f0e9dc','#c4b0c9'],w:'#b5d7e6'},
+ {g:['#fbf0ee','#e9c7d2','#b98fa6'],c:['#fff6ee','#d99aa9','#fff1dc','#a8768e'],w:'#e2a9b8'},
+ {g:['#4a5d86','#263a63','#111f3d'],c:['#c7d5f2','#3c4f80','#e7d8c4','#5e4a73'],w:'#b5d7e6'},
+ {g:['#fff4df','#f3d3a8','#c7a9d2'],c:['#fffaf0','#f1bd82','#fff2e2','#b192c9'],w:'#f0c79b'}
+];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const css=c=>'rgb('+c.join(',')+')';
+function progress(){const r=wrap.getBoundingClientRect(),span=wrap.offsetHeight-window.innerHeight;return span<=0?0:clamp(-r.top/span);}
+function paintScene(ctx,w,h){
+ const p=progress(),seg=SCENES.length-1,f=clamp(p)*seg,i=Math.min(seg-1,Math.floor(f)),t=f-i,A=SCENES[i],B=SCENES[i+1];
+ const vertical=getComputedStyle(stage).gridTemplateColumns.trim().split(/\s+/).length===1;
+ const g=ctx.createLinearGradient(0,0,vertical?0:w,vertical?h:0);
+ for(let s=0;s<3;s++)g.addColorStop(s/2,css(mix(hex(A.g[s]),hex(B.g[s]),t)));
+ ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ const waveA=hex(A.w),waveB=hex(B.w),wave=css(mix(waveA,waveB,t));
+ for(let k=0;k<8;k++){const y=h*(.12+k*.11)+(p-.5)*h*.24*(k%2?1:-1);ctx.beginPath();ctx.moveTo(-20,y);const sway=Math.sin(p*Math.PI*2+k*.9)*w*.06;ctx.bezierCurveTo(w*.28+sway,y-65,w*.65-sway,y+100,w+20,y-12);ctx.strokeStyle=k%2?wave:'rgba(255,255,255,.32)';ctx.lineWidth=k%3===0?13:3;ctx.stroke();}
+ const circle=(x,y,r,a,b)=>{const gr=ctx.createRadialGradient(x-r*.3,y-r*.3,0,x,y,r);gr.addColorStop(0,a);gr.addColorStop(1,b);ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
+ const col=s=>css(mix(hex(A.c[s]),hex(B.c[s]),t));
+ circle(w*(.22+.34*p),h*(.3+.28*Math.sin(p*Math.PI*2)),Math.min(w*.22,130),col(0),col(1));
+ circle(w*(.78-.28*p),h*(.74-.20*Math.cos(p*Math.PI*2)),Math.min(w*.20,130),col(2),col(3));
+}
+window.geometry=mountGlassGeometry(document);
+const useGPU=new URLSearchParams(location.search).get('backend')==='webgl2';
+window.webglBackend=useGPU?createWebGLSceneBackend():null;
+window.optics=mountGlassOptics(stage,scene,geometry,{paintScene,...(webglBackend?{backend:webglBackend}:{})});
+window.interaction=mountGlassInteraction(stage,optics);
+let raf=0,lastP=-1;
+function sync(){raf=0;const p=progress();if(Math.abs(p-lastP)>.0015){lastP=p;optics.invalidate();}hint.classList.toggle('hide',p>.03);}
+window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(sync)},{passive:true});
+const plane=document.querySelector('.morph-plane'),trigger=plane.querySelector('.morph-trigger'),menu=document.querySelector('#glass-menu');
+function setOpen(open){plane.dataset.open=String(open);trigger.setAttribute('aria-expanded',String(open));menu.hidden=!open;optics.invalidate();}
+trigger.addEventListener('click',()=>setOpen(plane.dataset.open!=='true'));
+plane.addEventListener('keydown',e=>{if(e.key==='Escape'){setOpen(false);trigger.focus();}});
+menu.addEventListener('click',e=>{if(e.target.matches('button')){trigger.firstChild.textContent=e.target.textContent+' ';setOpen(false);trigger.focus();}});
+for(const [id,value] of [['on',1],['off',0]])document.getElementById(id).onclick=()=>{optics.setStrength(value);for(const el of document.querySelectorAll('.toolbar button'))el.setAttribute('aria-pressed',String(el.id===id));};
+</script></body></html>
