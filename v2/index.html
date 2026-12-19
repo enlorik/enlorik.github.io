@@ -5,10 +5,9 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0}
 html{scroll-snap-type:y mandatory}
-body{font:15px/1.55 system-ui,-apple-system,sans-serif;color:#243244;background:#e3d2c7}
+html{background:#d9c5b7}body{font:15px/1.55 system-ui,-apple-system,sans-serif;color:#243244;background:#d9c5b7}
 .scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
 .snap-step{height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always}
-.snap{height:calc(var(--steps,5)*100dvh)}
 .ui{position:fixed;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:22px 18px 22px 46px}
 .ui>*{pointer-events:auto}
 .wrap{width:min(100%,760px);display:flex;flex-direction:column;gap:14px}
@@ -42,6 +41,7 @@ h1{font:600 clamp(30px,5.4vw,46px)/1 Georgia,"Times New Roman",serif;letter-spac
 .toggle{position:fixed;top:16px;right:16px;z-index:5;min-height:42px;padding:0 16px;border-radius:999px;font:550 12px/1 system-ui,sans-serif;color:inherit;cursor:pointer;border:0;background:transparent}
 footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 6px;font-size:12px;color:#2c3a46;opacity:.85}
 footer a{color:inherit}
+body[data-theme=dark] h1,body[data-theme=dark] .desc,body[data-theme=dark] .eyebrow,body[data-theme=dark] footer{color:#f6ede7}
 @media(max-width:600px){
  .ui{padding:16px 14px 18px 38px}
  .head h1{font-size:32px}
