@@ -8,7 +8,7 @@ body{font:15px/1.55 system-ui,-apple-system,sans-serif;color:#243244;background:
 .scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
 .stage{position:relative;z-index:1;min-height:100vh}
 main{max-width:980px;margin:0 auto;padding:56px 22px 90px;display:flex;flex-direction:column;gap:26px}
-.stage [data-lens]{isolation:isolate;border-color:transparent;background:transparent}.ag-optical-layer{position:absolute;z-index:-1;pointer-events:none}
+.stage [data-lens]{isolation:isolate;border-color:transparent;background:transparent}.ag-optical-layer{position:absolute;z-index:-1;pointer-events:none}.stage [data-lens]{transition:color .18s ease,box-shadow .18s ease,background-color .18s ease}.stage [data-lens] .ag-optical-layer.fading{animation:agfade .22s ease}@keyframes agfade{from{opacity:.35}to{opacity:1}}
 .hero{padding:34px 34px 30px;border-radius:34px;display:flex;flex-direction:column;gap:10px}
 .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin:0;opacity:.72}
 h1{font:600 clamp(40px,7vw,64px)/1 Georgia,"Times New Roman",serif;letter-spacing:-1.2px;margin:2px 0 6px}
@@ -109,6 +109,8 @@ function start(){
  geometry=mountGlassGeometry(document);
  optics=mountGlassOptics(stage,scene,geometry,{paintScene,cacheScene:true});
  mountGlassInteraction(stage,optics);
+ const mo=new MutationObserver(ms=>{for(const m of ms){const el=m.target;if(m.attributeName==='data-appearance'){const c=el.querySelector(':scope > .ag-optical-layer');if(c){c.classList.remove('fading');void c.offsetWidth;c.classList.add('fading');}}}});
+ for(const el of stage.querySelectorAll('[data-lens]'))mo.observe(el,{attributes:true,attributeFilter:['data-appearance']});
  document.body.dataset.theme=mode;
  btn.textContent=mode==='light'?'Dark':'Light';
  btn.addEventListener('click',()=>{

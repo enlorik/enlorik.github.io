@@ -17,7 +17,7 @@ export function touchColor(tint,ink){
 // use a dead band and a dwell; large regular surfaces keep their chosen palette
 // until the owning application explicitly resets it. Contrast tint is still
 // recomputed against the current pixels on every render.
-export const APPEARANCE_POLICY=Object.freeze({initial:.28,darkBelow:.22,lightAbove:.34,dwellMs:160,compactSide:88,compactArea:24000});
+export const APPEARANCE_POLICY=Object.freeze({initial:.28,darkBelow:.255,lightAbove:.305,dwellMs:30,compactSide:88,compactArea:24000});
 export function resolveAppearance(mean,width,height,variant,previous,now=0){
  if(![mean,width,height,now].every(Number.isFinite)||mean<0||mean>1||width<=0||height<=0)throw new RangeError('Invalid appearance sample');
  const p=APPEARANCE_POLICY,initial=mean<p.initial?'dark':'light';
