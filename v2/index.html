@@ -133,11 +133,11 @@ function swapTo(n){
  if(swapping||n===current||n<0||n>=projects.length)return;
  swapping=true;
  const el=document.querySelector('#dcontent');
- const out=el.animate([{opacity:1},{opacity:.25}],{duration:70,easing:'ease-in'});
+ const out=el.animate([{opacity:1},{opacity:.25}],{duration:110,easing:'ease-in'});
  out.onfinish=()=>{
   const d=n>current?1:-1;
   setIndex(n);
-  const inn=el.animate([{opacity:.25,transform:'translateY('+(d>0?6:-6)+'px)'},{opacity:1,transform:'none'}],{duration:160,easing:'cubic-bezier(.2,.8,.2,1)'});
+  const inn=el.animate([{opacity:.25,transform:'translateY('+(d>0?10:-10)+'px) scale(.99)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.16,.84,.3,1)'});
   inn.onfinish=()=>{swapping=false;};
  };
 }
