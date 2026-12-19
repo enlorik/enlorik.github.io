@@ -147,7 +147,7 @@ function slideTo(n){
 }
 function go(d){slideTo(cur+d);}
 let drag=null,samples=[],curAnim=null;
-window.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;if(curAnim){try{curAnim.finish();}catch(err){}curAnim=null;animating=false;}const y=e.touches[0].clientY;drag={y0:y,dy:0};samples=[{t:performance.now(),y}];},{passive:true});
+window.addEventListener('touchstart',e=>{if(e.touches.length!==1||animating)return;const y=e.touches[0].clientY;drag={y0:y,dy:0};samples=[{t:performance.now(),y}];},{passive:true});
 window.addEventListener('touchmove',e=>{
  if(!drag)return;const y=e.touches[0].clientY;let raw=y-drag.y0;
  const nxt=raw<0?cur+1:cur-1;
