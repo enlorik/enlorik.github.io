@@ -7,81 +7,65 @@
 body{font:15px/1.55 system-ui,-apple-system,sans-serif;color:#243244;background:#e3d2c7;min-height:100vh}
 .scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
 .stage{position:relative;z-index:1;min-height:100vh}
-main{max-width:980px;margin:0 auto;padding:56px 22px 90px;display:flex;flex-direction:column;gap:26px}
-.stage [data-lens]{isolation:isolate;border-color:transparent;background:transparent}.ag-optical-layer{position:absolute;z-index:-1;pointer-events:none}.stage [data-lens]{transition:color .18s ease,box-shadow .18s ease,background-color .18s ease}.stage [data-lens] .ag-optical-layer.fading{animation:agfade .22s ease}@keyframes agfade{from{opacity:.35}to{opacity:1}}
-.hero{padding:34px 34px 30px;border-radius:34px;display:flex;flex-direction:column;gap:10px}
+main{max-width:1000px;margin:0 auto;padding:44px 20px 70px;display:flex;flex-direction:column;gap:22px}
+.stage [data-lens]{isolation:isolate;border-color:transparent;background:transparent}
+.ag-optical-layer{position:absolute;z-index:-1;pointer-events:none}
+.stage [data-lens]{transition:color .18s ease,box-shadow .18s ease,background-color .18s ease}
+.stage [data-lens] .ag-optical-layer.fading{animation:agfade .22s ease}@keyframes agfade{from{opacity:.35}to{opacity:1}}
+.head{padding:2px 6px}
 .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin:0;opacity:.72}
-h1{font:600 clamp(40px,7vw,64px)/1 Georgia,"Times New Roman",serif;letter-spacing:-1.2px;margin:2px 0 6px}
-.desc{margin:0;max-width:56ch;font-size:15px;line-height:1.6;opacity:.92}
-.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.pill{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;font:550 13px/1 system-ui,sans-serif;letter-spacing:.02em;color:inherit}
-.section{display:flex;align-items:baseline;gap:12px;margin-top:10px;padding:0 6px;color:#33414c}
-.section h2{font:600 12px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;margin:0;opacity:.8}
-.section span{font-size:12px;opacity:.55}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
-.card{padding:22px 22px 18px;border-radius:26px;display:flex;flex-direction:column;gap:10px;min-height:180px}
-.card h3{font:600 20px/1.15 Georgia,"Times New Roman",serif;letter-spacing:-.3px;margin:0}
-.card h3 a{color:inherit;text-decoration:none}
-.card h3 a:hover{text-decoration:underline;text-underline-offset:3px}
-.card p{margin:0;font-size:13px;line-height:1.55;opacity:.9;flex:1}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:11px;letter-spacing:.03em;padding:4px 10px;border-radius:999px;border:1px solid currentColor;opacity:.75}
-.status{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.05em;margin-top:2px;opacity:.9}
-.dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.75}
+h1{font:600 clamp(38px,6vw,56px)/1 Georgia,"Times New Roman",serif;letter-spacing:-1.1px;margin:4px 0 8px}
+.desc{margin:0;max-width:58ch;font-size:14px;line-height:1.6;opacity:.92}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.nav{border-radius:26px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.nav button{appearance:none;border:0;background:transparent;color:inherit;font:550 14px/1.2 system-ui,sans-serif;text-align:left;padding:12px 14px;border-radius:15px;cursor:pointer;min-height:44px}
+.nav button:hover{background:rgba(255,255,255,.14)}
+.nav button[aria-current="true"]{text-decoration:underline;text-underline-offset:4px;font-weight:650}
+.nav button:focus-visible{outline:2px solid #185e79;outline-offset:2px}
+.detail{border-radius:28px;padding:26px 26px 22px;display:flex;flex-direction:column;gap:12px;min-height:330px}
+.detail .kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.65;margin:0}
+.detail h2{font:600 clamp(24px,3.4vw,34px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.6px;margin:0}
+.detail p{margin:0;font-size:14.5px;line-height:1.65;max-width:56ch;opacity:.93}
+.detail .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.tag{font-size:11px;letter-spacing:.03em;padding:4px 11px;border-radius:999px;border:1px solid currentColor;opacity:.8}
+.status{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
 .status.done .dot{background:#2f8f6b;opacity:1}.status.wip .dot{background:#c08820;opacity:1}.status.started .dot{background:#b4633a;opacity:1}
-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 8px 0;font-size:12px;opacity:.78}
+.links{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px;font-size:13px;font-weight:550}
+.links a{color:inherit;text-underline-offset:4px}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 6px;font-size:12px;opacity:.78}
 footer a{color:inherit}
 .toggle{position:fixed;top:16px;right:16px;z-index:5;min-height:42px;padding:0 16px;border-radius:999px;font:550 12px/1 system-ui,sans-serif;color:inherit;cursor:pointer;border:0;background:transparent}
-@media(max-width:600px){main{padding:26px 14px 70px;gap:18px}.hero{padding:24px 22px 22px;border-radius:28px}.card{padding:18px 18px 15px;border-radius:22px;min-height:160px}.section{padding:0 2px}.toggle{top:10px;right:10px}}
+@media(max-width:680px){
+ main{padding:26px 14px 56px;gap:16px}
+ .layout{grid-template-columns:1fr;gap:12px}
+ .nav{flex-direction:row;overflow-x:auto;gap:6px;padding:8px;-webkit-overflow-scrolling:touch}
+ .nav button{white-space:nowrap;flex:0 0 auto;border-radius:999px;padding:11px 16px}
+ .detail{padding:20px 20px 18px;border-radius:24px;min-height:300px}
+ .toggle{top:10px;right:10px}
+}
 </style></head>
 <body>
 <canvas class="scene" id="scene" aria-hidden="true"></canvas>
 <div class="stage" id="stage">
  <button class="toggle" id="theme" data-glass data-lens="clear" data-radius="capsule" type="button">Dark</button>
  <main>
-  <header class="hero" data-glass data-lens="regular" data-radius="34">
+  <header class="head">
    <p class="eyebrow">Portfolio</p>
    <h1>enlorik</h1>
-   <p class="desc">Backend engineer. Spring Boot, Python, C++. Building production-shaped systems with clean architecture and a quiet attention to detail.</p>
-   <div class="links"><a class="pill" href="https://github.com/enlorik" target="_blank" rel="noopener">github.com/enlorik ↗</a></div>
+   <p class="desc">Backend engineer. Spring Boot, Python, C++. Building production-shaped systems with clean architecture and a quiet attention to detail. <a href="https://github.com/enlorik" target="_blank" rel="noopener" style="color:inherit;text-underline-offset:4px">github.com/enlorik</a></p>
   </header>
 
-  <div class="section"><h2>Projects</h2><span>5</span></div>
+  <div class="layout">
+   <nav class="nav" id="nav" data-glass data-lens="regular" data-radius="26" aria-label="Projects"></nav>
 
-  <div class="grid">
-   <article class="card" data-glass data-lens="regular" data-radius="26">
-    <h3>user-management-api</h3>
-    <p>Secure Spring Boot API with session-based auth, RBAC, email verification, password reset, rate limiting, and AI-assisted log analysis.</p>
-    <div class="tags"><span class="tag">Java</span><span class="tag">Spring Boot</span><span class="tag">PostgreSQL</span></div>
-    <div class="status done"><span class="dot"></span>complete</div>
-   </article>
-
-   <article class="card" data-glass data-lens="regular" data-radius="26">
-    <h3><a href="https://github.com/enlorik/pearl-proof" target="_blank" rel="noopener">pearl-proof</a></h3>
-    <p>A C++17 math-checker language built with ANTLR4. Verifies mathematical equations by converting expressions to canonical polynomial form.</p>
-    <div class="tags"><span class="tag">C++17</span><span class="tag">ANTLR4</span></div>
-    <div class="status done"><span class="dot"></span>complete</div>
-   </article>
-
-   <article class="card" data-glass data-lens="regular" data-radius="26">
-    <h3><a href="https://github.com/enlorik/Bepo" target="_blank" rel="noopener">Bepo</a></h3>
-    <p>A local Python FastAPI memory engine — stores and searches memories with images, text notes, and GPS coordinates using CLIP embeddings.</p>
-    <div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">CLIP</span></div>
-    <div class="status wip"><span class="dot"></span>in progress</div>
-   </article>
-
-   <article class="card" data-glass data-lens="regular" data-radius="26">
-    <h3><a href="https://github.com/enlorik/HDD" target="_blank" rel="noopener">HDD</a></h3>
-    <p>A React + Vite Codeforces dashboard — contest timeline, bounty board, and daily problem recommendations personalised to your rating.</p>
-    <div class="tags"><span class="tag">React</span><span class="tag">Vite</span><span class="tag">JavaScript</span></div>
-    <div class="status wip"><span class="dot"></span>in progress</div>
-   </article>
-
-   <article class="card" data-glass data-lens="regular" data-radius="26">
-    <h3><a href="https://github.com/enlorik/doc-flow" target="_blank" rel="noopener">doc-flow</a></h3>
-    <p>Spring Boot backend for asynchronous document-processing jobs. Production-shaped foundation for managing users, projects, API keys, and job queues.</p>
-    <div class="tags"><span class="tag">Java</span><span class="tag">Spring Boot</span></div>
-    <div class="status started"><span class="dot"></span>just started</div>
+   <article class="detail" id="detail" data-glass data-lens="regular" data-radius="28">
+    <p class="kicker" id="d-kicker">Project</p>
+    <h2 id="d-name"></h2>
+    <p id="d-desc"></p>
+    <div class="meta" id="d-tags"></div>
+    <div class="status" id="d-status"><span class="dot"></span><span id="d-status-text"></span></div>
+    <div class="links" id="d-links"></div>
    </article>
   </div>
 
@@ -98,27 +82,44 @@ import {mountGlassInteraction} from './interaction.mjs';
 const stage=document.querySelector('#stage'),scene=document.querySelector('#scene'),btn=document.querySelector('#theme');
 const imgs={light:new Image(),dark:new Image()};
 imgs.light.src='./bg-light.jpg';imgs.dark.src='./bg-dark.jpg';
-let mode='light';
+let mode='light',optics,geometry;
 function paintScene(ctx,w,h){
  const img=imgs[mode];
  if(img.complete&&img.naturalWidth){const s=Math.max(w/img.naturalWidth,h/img.naturalHeight);const dw=img.naturalWidth*s,dh=img.naturalHeight*s;ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);}
  else{ctx.fillStyle=mode==='light'?'#e3d2c7':'#17181c';ctx.fillRect(0,0,w,h);}
 }
-let optics,geometry;
+const projects=[
+ {name:'user-management-api',desc:'Secure Spring Boot API with session-based auth, RBAC, email verification, password reset, rate limiting, and AI-assisted log analysis.',tags:['Java','Spring Boot','PostgreSQL'],status:'complete',state:'done',links:[['interactive architecture','../user-management-api/architecture-interactive.html'],['github','https://github.com/enlorik/user-management-api']]},
+ {name:'pearl-proof',desc:'A C++17 math-checker language built with ANTLR4. Verifies mathematical equations by converting expressions to canonical polynomial form.',tags:['C++17','ANTLR4'],status:'complete',state:'done',links:[['project page','../pearl-proof/pearl-proof.html'],['github','https://github.com/enlorik/pearl-proof']]},
+ {name:'Bepo',desc:'A local Python FastAPI memory engine — stores and searches memories with images, text notes, and GPS coordinates using CLIP embeddings.',tags:['Python','FastAPI','CLIP'],status:'in progress',state:'wip',links:[['project page','../bepo/bepo.html'],['github','https://github.com/enlorik/Bepo']]},
+ {name:'HDD',desc:'A React + Vite Codeforces dashboard — contest timeline, bounty board, and daily problem recommendations personalised to your rating.',tags:['React','Vite','JavaScript'],status:'in progress',state:'wip',links:[['project page','../HDD/HDD.html'],['github','https://github.com/enlorik/HDD']]},
+ {name:'doc-flow',desc:'Spring Boot backend for asynchronous document-processing jobs. Production-shaped foundation for managing users, projects, API keys, and job queues.',tags:['Java','Spring Boot'],status:'just started',state:'started',links:[['project page','../doc-flow/doc-flow.html'],['github','https://github.com/enlorik/doc-flow']]}
+];
+const nav=document.querySelector('#nav'),detail=document.querySelector('#detail');
+const el=id=>document.getElementById(id);
+function render(i){
+ const p=projects[i];
+ el('d-kicker').textContent='Project '+(i+1)+' / '+projects.length;
+ el('d-name').textContent=p.name;
+ el('d-desc').textContent=p.desc;
+ el('d-tags').innerHTML=p.tags.map(t=>'<span class="tag">'+t+'</span>').join('');
+ el('d-status').className='status '+p.state;
+ el('d-status-text').textContent=p.status;
+ el('d-links').innerHTML=p.links.map(([label,href])=>'<a href="'+href+'"'+(href.startsWith('http')?' target="_blank" rel="noopener"':'')+'>'+label+' ↗</a>').join('');
+ [...nav.children].forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
+ if(optics)optics.invalidate();
+}
+projects.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=p.name;b.addEventListener('click',()=>render(i));nav.appendChild(b);});
+render(0);
 function start(){
  geometry=mountGlassGeometry(document);
  optics=mountGlassOptics(stage,scene,geometry,{paintScene,cacheScene:true});
  mountGlassInteraction(stage,optics);
- const mo=new MutationObserver(ms=>{for(const m of ms){const el=m.target;if(m.attributeName==='data-appearance'){const c=el.querySelector(':scope > .ag-optical-layer');if(c){c.classList.remove('fading');void c.offsetWidth;c.classList.add('fading');}}}});
- for(const el of stage.querySelectorAll('[data-lens]'))mo.observe(el,{attributes:true,attributeFilter:['data-appearance']});
+ const mo=new MutationObserver(ms=>{for(const m of ms){if(m.attributeName==='data-appearance'){const c=m.target.querySelector(':scope > .ag-optical-layer');if(c){c.classList.remove('fading');void c.offsetWidth;c.classList.add('fading');}}}});
+ for(const e of stage.querySelectorAll('[data-lens]'))mo.observe(e,{attributes:true,attributeFilter:['data-appearance']});
  document.body.dataset.theme=mode;
  btn.textContent=mode==='light'?'Dark':'Light';
- btn.addEventListener('click',()=>{
-  mode=mode==='light'?'dark':'light';
-  document.body.dataset.theme=mode;
-  btn.textContent=mode==='light'?'Dark':'Light';
-  optics.resetAppearance();optics.invalidate();
- });
+ btn.addEventListener('click',()=>{mode=mode==='light'?'dark':'light';document.body.dataset.theme=mode;btn.textContent=mode==='light'?'Dark':'Light';optics.resetAppearance();optics.invalidate();});
  for(const im of Object.values(imgs))im.addEventListener('load',()=>{optics.resetAppearance();optics.invalidate();});
 }
 if(imgs.light.complete&&imgs.light.naturalWidth)start();else imgs.light.addEventListener('load',start,{once:true});
