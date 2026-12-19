@@ -20,7 +20,8 @@ html{background:#d9c5b7}body{font:15px/1.55 system-ui,-apple-system,sans-serif;c
 h1{font:600 clamp(30px,5.4vw,46px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.9px;margin:4px 0 6px;color:#22303c}
 .desc{margin:0;max-width:60ch;font-size:13px;line-height:1.55;color:#2c3a46}
 .desc a{color:inherit;text-underline-offset:3px}
-.detail{border-radius:28px;padding:24px 26px 20px;display:flex;flex-direction:column;gap:10px;min-height:300px}
+.detail{border-radius:28px;padding:24px 26px 20px;display:flex;flex-direction:column;min-height:300px}
+#dcontent{display:flex;flex-direction:column;gap:10px;flex:1}
 .detail .kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.65;margin:0}
 .detail h2{font:600 clamp(24px,3.6vw,34px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.6px;margin:0}
 .detail p{margin:0;font-size:14.5px;line-height:1.6;max-width:56ch;opacity:.93}
@@ -63,12 +64,14 @@ body[data-theme=dark] h1,body[data-theme=dark] .desc,body[data-theme=dark] .eyeb
   </header>
 
   <article class="detail" id="detail" data-glass data-lens="regular" data-radius="28">
+   <div id="dcontent">
    <p class="kicker" id="d-kicker">Project</p>
    <h2 id="d-name"></h2>
    <p id="d-desc"></p>
    <div class="meta" id="d-tags"></div>
    <div class="status" id="d-status"><span class="dot"></span><span id="d-status-text"></span></div>
    <div class="links" id="d-links"></div>
+   </div>
   </article>
 
   <footer>
@@ -130,12 +133,12 @@ let swapping=false;
 function swapTo(n){
  if(swapping||n===current||n<0||n>=projects.length)return;
  swapping=true;
- const el=document.querySelector('#detail');
- const out=el.animate([{opacity:1},{opacity:.12}],{duration:90,easing:'ease-in'});
+ const el=document.querySelector('#dcontent');
+ const out=el.animate([{opacity:1},{opacity:.1}],{duration:90,easing:'ease-in'});
  out.onfinish=()=>{
   const d=n>current?1:-1;
   setIndex(n);
-  const inn=el.animate([{opacity:.12,transform:'translateY('+(d>0?8:-8)+'px) scale(.99)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'});
+  const inn=el.animate([{opacity:.1,transform:'translateY('+(d>0?8:-8)+'px)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.2,.8,.2,1)'});
   inn.onfinish=()=>{swapping=false;};
  };
 }
