@@ -12,7 +12,7 @@ function paintScene(ctx,w,h){
  else{ctx.fillStyle='#17181c';ctx.fillRect(0,0,w,h);}
 }
 window.geometry=mountGlassGeometry(document);
-(()=>{const img=window.__bg=new Image();img.onload=()=>window.optics&&window.optics.invalidate();img.src='./bg-a.jpg';})();
+(()=>{const img=window.__bg=new Image();img.onload=()=>{if(window.optics){window.optics.resetAppearance();window.optics.invalidate();}};img.src='./bg-a.jpg';})();
 // Explicit lab experiment only; the stable default remains the CPU backend.
 const useGPU=new URLSearchParams(location.search).get('backend')==='webgl2';
 window.webglBackend=useGPU?createWebGLSceneBackend():null;
