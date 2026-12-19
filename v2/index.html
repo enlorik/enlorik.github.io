@@ -21,7 +21,7 @@ h1{font:600 clamp(30px,5.4vw,46px)/1 Georgia,"Times New Roman",serif;letter-spac
 .desc{margin:0;max-width:60ch;font-size:13px;line-height:1.55;color:#2c3a46}
 .desc a{color:inherit;text-underline-offset:3px}
 .detail{border-radius:28px;padding:24px 26px 20px;display:flex;flex-direction:column;min-height:300px}
-#dcontent{display:flex;flex-direction:column;gap:10px;flex:1}
+#dcontent{display:flex;flex-direction:column;gap:10px;flex:1;min-height:250px}
 .detail .kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.65;margin:0}
 .detail h2{font:600 clamp(24px,3.6vw,34px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.6px;margin:0}
 .detail p{margin:0;font-size:14.5px;line-height:1.6;max-width:56ch;opacity:.93}
@@ -126,7 +126,6 @@ function setIndex(i){
  el('d-status-text').textContent=p.status;
  el('d-links').innerHTML=p.links.map(([label,href])=>'<a href="'+href+'"'+(href.startsWith('http')?' target="_blank" rel="noopener"':'')+'>'+label+' ↗</a>').join('');
  [...rail.children].forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
- if(optics)optics.resetAppearance(document.getElementById('detail'));
 }
 const detail=document.querySelector('#detail');
 let swapping=false;
@@ -134,11 +133,11 @@ function swapTo(n){
  if(swapping||n===current||n<0||n>=projects.length)return;
  swapping=true;
  const el=document.querySelector('#dcontent');
- const out=el.animate([{opacity:1},{opacity:.1}],{duration:90,easing:'ease-in'});
+ const out=el.animate([{opacity:1},{opacity:.25}],{duration:70,easing:'ease-in'});
  out.onfinish=()=>{
   const d=n>current?1:-1;
   setIndex(n);
-  const inn=el.animate([{opacity:.1,transform:'translateY('+(d>0?8:-8)+'px)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.2,.8,.2,1)'});
+  const inn=el.animate([{opacity:.25,transform:'translateY('+(d>0?6:-6)+'px)'},{opacity:1,transform:'none'}],{duration:160,easing:'cubic-bezier(.2,.8,.2,1)'});
   inn.onfinish=()=>{swapping=false;};
  };
 }
