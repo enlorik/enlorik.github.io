@@ -71,7 +71,7 @@ export function mountGlassOptics(stage,scene,geometry,{paintScene,opaquePreferen
  let resolution;
  function watchResolution(){resolution?.removeEventListener('change',onResolution);resolution=matchMedia('(resolution: '+window.devicePixelRatio+'dppx)');resolution.addEventListener('change',onResolution);}
  function onResolution(){watchResolution();invalidate();}
- watchResolution();window.addEventListener('resize',invalidate);
+ watchResolution();window.addEventListener('resize',invalidateGeometry);
  const mutations=new MutationObserver(records=>{
   if(records.some(r=>r.type==='attributes'||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches('[data-glass],[data-lens]')||n.querySelector('[data-glass],[data-lens]')))))invalidateGeometry();
  });
