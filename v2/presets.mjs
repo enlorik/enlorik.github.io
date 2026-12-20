@@ -2,7 +2,7 @@
 // All lengths are CSS pixels; depth/scatter/reflection/elevation are dimensionless gains.
 const materialDefaults = {
  radius:24,rimThickness:1.5,depth:1,ior:1.45,scatter:1,tintOpacity:.23,profile:'smooth',rimProfile:'single',appearancePolicy:'adaptive',
- tintLight:[248,250,253],tintDark:[18,27,42],inkLight:[95,79,74],inkDark:[216,195,182],
+ tintLight:[248,250,253],tintDark:[18,27,42],inkLight:[19,34,48],inkDark:[255,255,255],
  light:[-.55,-.83],reflection:1,elevation:1
 };
 export const MATERIAL_LIMITS=Object.freeze({
