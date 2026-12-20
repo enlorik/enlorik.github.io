@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Management API — Architecture</title>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: transparent;
+    --surface: rgba(255,255,255,.60);
+    --border: rgba(0,0,0,.14);
+    --accent: #4f9eff;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --text: #0b0b0b;
+    --muted: rgba(0,0,0,.66);
+    --node-bg: rgba(255,255,255,.64);
+    --node-border: rgba(0,0,0,.16);
+    --dim: 0.22;
+    --section-bg: rgba(255,255,255,.34);
+    --header-bg: rgba(246,240,233,.80);
+    --dim-border: rgba(0,0,0,.08);
+    --arrow-end: rgba(0,0,0,.26);
+    --arrow-end2: rgba(0,0,0,.26);
+  }
+  [data-theme="dark"] {
+    --surface: rgba(20,18,30,.60);
+    --border: rgba(255,255,255,.16);
+    --text: #ffffff;
+    --muted: rgba(255,255,255,.72);
+    --node-bg: rgba(22,20,32,.58);
+    --node-border: rgba(255,255,255,.22);
+    --dim: 0.16;
+    --section-bg: rgba(22,20,32,.32);
+    --header-bg: rgba(14,12,22,.82);
+    --dim-border: rgba(255,255,255,.06);
+    --arrow-end: rgba(149,162,245,.35);
+    --arrow-end2: rgba(200,170,255,.35);
+  }
+  html { background: #d9c5b7; }
+  html[data-theme="dark"] { background: #17161d; }
+  body {
+    color: var(--text);
+    font-family: -apple-system, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 32px 20px 60px;
+    overflow-x: hidden;
+    background: url('../v2/bg-light.jpg') center/cover no-repeat fixed;
+  }
+  html[data-theme="dark"] body { background-image: url('../v2/bg-dark.jpg'); }
+  body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: linear-gradient(180deg, rgba(30,22,18,.10), rgba(30,22,18,.28));
+  }
+  html[data-theme="dark"] body::before { background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.55)); }
+  .wrapper { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; }
+  header { margin-bottom: 32px; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  h1 { font-size: clamp(22px, 4vw, 38px); font-weight: 600; line-height: 1.1; letter-spacing: -0.5px; }
+  h1 span { color: var(--muted); font-weight: 400; }
+  .subtitle { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .flow-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  .flow-btn {
+    font-family: inherit; font-size: 11.5px; padding: 8px 16px; border-radius: 999px;
+    border: 1px solid var(--node-border); background: var(--node-bg);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    color: var(--text); cursor: pointer; transition: all 0.2s; letter-spacing: 0.02em;
+  }
+  .flow-btn:hover { border-color: var(--text); }
+  .flow-btn.active { color: #fff; font-weight: 600; }
+  .flow-btn[data-flow="register"].active    { background: #4f9eff; border-color: #4f9eff; }
+  .flow-btn[data-flow="login"].active       { background: #a78bfa; border-color: #a78bfa; }
+  .flow-btn[data-flow="verify"].active      { background: #34d399; border-color: #34d399; }
+  .flow-btn[data-flow="forgot"].active      { background: #fb923c; border-color: #fb923c; }
+  .flow-btn[data-flow="reset"].active       { background: #f472b6; border-color: #f472b6; }
+  .flow-btn[data-flow="usercrud"].active    { background: #facc15; border-color: #facc15; color:#0b0b0b; }
+  .flow-btn[data-flow="logsummary"].active  { background: #a78bfa; border-color: #a78bfa; }
+  .flow-btn[data-flow="none"].active        { background: var(--border); border-color: var(--muted); color: var(--text); }
+  .step-desc {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 99; min-height: 120px;
+    padding: 10px 24px; border-bottom: 1px solid var(--border);
+    background: var(--header-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    font-size: 12px; color: var(--muted); transition: border-color 0.3s, color 0.3s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .step-desc.active { border-color: var(--text); color: var(--text); }
+  .wrapper { padding-top: 72px; }
+  .step-number { font-size: 18px; font-weight: 600; color: var(--text); min-width: 28px; }
+  .diagram { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .layer { width: 100%; }
+  .arrow { display: flex; justify-content: center; align-items: center; height: 36px; position: relative; }
+  .arrow::before { content: ''; position: absolute; width: 2px; height: 100%; background: linear-gradient(to bottom, var(--border), var(--arrow-end)); }
+  .arrow::after { content: '▼'; font-size: 10px; color: var(--muted); position: absolute; bottom: 0; }
+  .arrow.dashed::before { background: none; border-left: 2px dashed var(--arrow-end2); }
+  .arrow.dashed::after { color: var(--muted); }
+  .split-arrow { height: 48px; width: 100%; position: relative; }
+  .split-arrow svg { position: absolute; width: 100%; height: 100%; overflow: visible; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+  .connector-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; height: 36px; }
+  .connector-cell { display: flex; justify-content: center; align-items: center; position: relative; }
+  .connector-cell::before { content: ''; position: absolute; width: 2px; height: 100%; background: linear-gradient(to bottom, var(--border), var(--arrow-end)); }
+  .connector-cell.purple::before { background: linear-gradient(to bottom, var(--border), var(--arrow-end2)); }
+  .connector-cell::after { content: '▼'; font-size: 9px; color: var(--muted); position: absolute; bottom: 0; }
+  .connector-cell.purple::after { color: var(--muted); }
+  .connector-cell.invisible { opacity: 0; pointer-events: none; }
+  .section {
+    border: 1px solid var(--border); border-radius: 22px; padding: 18px 16px 16px; width: 100%; position: relative;
+    background: var(--section-bg); transition: border-color 0.3s;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .section-title {
+    position: absolute; top: -9px; left: 16px; padding: 0 10px;
+    background: var(--header-bg); border-radius: 99px;
+    font-size: 9.5px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted);
+  }
+  .section.blue .section-title { color: var(--text); } .section.purple .section-title { color: var(--text); }
+  .section.green .section-title { color: var(--text); } .section.orange .section-title { color: var(--text); }
+  .layer-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .node {
+    background: var(--node-bg); border: 1px solid var(--node-border); border-radius: 16px;
+    padding: 10px 14px; min-width: 120px; max-width: 200px; text-align: center; position: relative;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); cursor: default;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .node-icon { font-size: 15px; margin-bottom: 3px; display: block; }
+  .node-title { font-size: 11.5px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .node-sub { font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .badge { display: inline-block; font-size: 9px; padding: 1px 7px; border-radius: 999px; border: 1px solid; margin-top: 4px; letter-spacing: 0.03em; color: var(--muted); border-color: var(--node-border); }
+  .badge.blue, .badge.purple, .badge.green, .badge.orange, .badge.pink, .badge.yellow { color: var(--muted); border-color: var(--node-border); }
+  body.flow-active .node { opacity: var(--dim); transform: scale(0.97); }
+  body.flow-active .section { border-color: var(--dim-border) !important; }
+  body.flow-active .arrow::before, body.flow-active .arrow::after,
+  body.flow-active .connector-cell::before, body.flow-active .connector-cell::after { opacity: 0.1; }
+  body.flow-active .split-arrow svg line, body.flow-active .split-arrow svg polygon { opacity: 0.05; }
+  .node.highlight-blue   { opacity:1!important; transform:scale(1.05)!important; border-color:var(--accent)!important; box-shadow:0 8px 28px rgba(79,158,255,.30); }
+  .node.highlight-purple { opacity:1!important; transform:scale(1.05)!important; border-color:var(--accent2)!important; box-shadow:0 8px 28px rgba(167,139,250,.30); }
+  .node.highlight-green  { opacity:1!important; transform:scale(1.05)!important; border-color:var(--accent3)!important; box-shadow:0 8px 28px rgba(52,211,153,.30); }
+  .node.highlight-orange { opacity:1!important; transform:scale(1.05)!important; border-color:var(--accent4)!important; box-shadow:0 8px 28px rgba(251,146,60,.30); }
+  .node.highlight-pink   { opacity:1!important; transform:scale(1.05)!important; border-color:#f472b6!important; box-shadow:0 8px 28px rgba(244,114,182,.30); }
+  .node.highlight-yellow { opacity:1!important; transform:scale(1.05)!important; border-color:#facc15!important; box-shadow:0 8px 28px rgba(250,204,21,.30); }
+  .node .step-badge { display:none; position:absolute; top:-10px; right:-10px; width:20px; height:20px; border-radius:50%; font-size:10px; font-weight:700; color:#fff; align-items:center; justify-content:center; z-index:10; }
+  .node.highlight-blue   .step-badge { display:flex; background: var(--accent); }
+  .node.highlight-purple .step-badge { display:flex; background: var(--accent2); }
+  .node.highlight-green  .step-badge { display:flex; background: var(--accent3); }
+  .node.highlight-orange .step-badge { display:flex; background: var(--accent4); }
+  .node.highlight-pink   .step-badge { display:flex; background: #f472b6; }
+  .node.highlight-yellow .step-badge { display:flex; background: #facc15; color:#0b0b0b; }
+  .legend { margin-top: 36px; display: flex; gap: 20px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; border: 2px solid; }
+  @keyframes pop { 0%{transform:scale(0.9)} 60%{transform:scale(1.08)} 100%{transform:scale(1.05)} }
+  .node.highlight-blue, .node.highlight-purple, .node.highlight-green, .node.highlight-orange, .node.highlight-pink, .node.highlight-yellow { animation: pop 0.3s ease forwards; }
+  .split-arrow svg line { stroke: var(--node-border); }
+  #themeToggle {
+    position: fixed; top: 16px; right: 20px; font-family: inherit; font-size: 11px;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+    border: 1px solid var(--node-border); background: var(--node-bg);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 7px 14px; border-radius: 999px; cursor: pointer; transition: all .2s; z-index: 200;
+  }
+  #themeToggle:hover { border-color: var(--text); color: var(--text); }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } .connector-row { grid-template-columns: 1fr; } .node { min-width: 90px; } }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <p class="eyebrow">Architecture Overview</p>
+    <h1>User Management <span>API</span></h1>
+    <p class="subtitle">Spring Boot · Session Auth · PostgreSQL · OpenAI log summarization</p>
+  </header>
+
+  <!-- FLOW BUTTONS -->
+  <div class="flow-bar">
+    <button class="flow-btn" data-flow="register">📝 Register</button>
+    <button class="flow-btn" data-flow="login">🔑 Login</button>
+    <button class="flow-btn" data-flow="verify">✅ Verify Email</button>
+    <button class="flow-btn" data-flow="forgot">🔒 Forgot Password</button>
+    <button class="flow-btn" data-flow="reset">🔄 Reset Password</button>
+    <button class="flow-btn" data-flow="usercrud">👤 User CRUD</button>
+    <button class="flow-btn" data-flow="logsummary">📋 Log Summary</button>
+    <button class="flow-btn active" data-flow="none">✦ Show All</button>
+  </div>
+
+  <!-- STEP DESCRIPTION -->
+  <div class="step-desc" id="stepDesc">
+    <button id="btnPrev" onclick="stepNav(-1)" style="background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 6px;line-height:1;transition:color 0.2s;flex-shrink:0;" title="Previous step">&#9664;</button>
+    <span class="step-number" id="stepNum">—</span>
+    <span id="stepText" style="flex:1;">Select a flow below to see it light up step by step</span>
+    <button id="btnNext" onclick="stepNav(1)" style="background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 6px;line-height:1;transition:color 0.2s;flex-shrink:0;" title="Next step">&#9654;</button>
+  </div>
+
+  <!-- DIAGRAM -->
+  <div class="diagram">
+
+    <!-- CLIENT -->
+    <div class="layer">
+      <div class="layer-row">
+        <div class="node" id="n-client">
+          <span class="step-badge" id="sb-client"></span>
+          <span class="node-icon">🌐</span>
+          <div class="node-title">Browser / API Client</div>
+          <div class="node-sub">HTTP requests</div>
+        </div>
+      </div>
+    </div>
+    <div class="arrow"></div>
+
+    <!-- RATE LIMIT -->
+    <div class="layer">
+      <div class="layer-row">
+        <div class="node" id="n-ratelimit">
+          <span class="step-badge" id="sb-ratelimit"></span>
+          <span class="node-icon">🛡️</span>
+          <div class="node-title">RateLimitFilter</div>
+          <div class="node-sub">IP-based throttle</div>
+          <span class="badge orange">Filter</span>
+        </div>
+      </div>
+    </div>
+    <div class="arrow"></div>
+
+    <!-- SECURITY -->
+    <div class="layer">
+      <div class="layer-row">
+        <div class="node" id="n-security">
+          <span class="step-badge" id="sb-security"></span>
+          <span class="node-icon">🔐</span>
+          <div class="node-title">SecurityFilterChain</div>
+          <div class="node-sub">Session auth · RBAC · CSRF</div>
+          <span class="badge purple">Spring Security</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPLIT ARROW -->
+    <div class="split-arrow">
+      <svg viewBox="0 0 900 48" preserveAspectRatio="none">
+        <line x1="450" y1="0" x2="225" y2="48" stroke="#2a3347" stroke-width="1.5"/>
+        <line x1="450" y1="0" x2="675" y2="48" stroke="#2a3347" stroke-width="1.5"/>
+        <polygon points="222,44 228,44 225,50" fill="#4f9eff" opacity="0.6"/>
+        <polygon points="672,44 678,44 675,50" fill="#a78bfa" opacity="0.6"/>
+        <text x="120" y="28" fill="#4f9eff" font-size="9" font-family="JetBrains Mono" opacity="0.5">USER FLOW</text>
+        <text x="680" y="28" fill="#a78bfa" font-size="9" font-family="JetBrains Mono" opacity="0.5">LOG FLOW</text>
+      </svg>
+    </div>
+
+    <!-- CONTROLLERS -->
+    <div class="layer">
+      <div class="two-col">
+        <div class="section blue">
+          <span class="section-title">Controllers · User</span>
+          <div class="layer-row" style="gap:6px;">
+            <div class="node" id="n-pagecontroller" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-pagecontroller"></span>
+              <div class="node-title" style="font-size:10px;">PageController</div>
+              <div class="node-sub">/login /register<br>/admin /user</div>
+            </div>
+            <div class="node" id="n-registrationcontroller" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-registrationcontroller"></span>
+              <div class="node-title" style="font-size:10px;">RegistrationController</div>
+              <div class="node-sub">POST /register</div>
+            </div>
+            <div class="node" id="n-emailverificationcontroller" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-emailverificationcontroller"></span>
+              <div class="node-title" style="font-size:10px;">EmailVerificationController</div>
+              <div class="node-sub">GET /verify-email</div>
+            </div>
+            <div class="node" id="n-forgotpasswordcontroller" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-forgotpasswordcontroller"></span>
+              <div class="node-title" style="font-size:10px;">ForgotPasswordController</div>
+              <div class="node-sub">GET/POST /forgot-password</div>
+            </div>
+            <div class="node" id="n-resetpasswordcontroller" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-resetpasswordcontroller"></span>
+              <div class="node-title" style="font-size:10px;">ResetPasswordController</div>
+              <div class="node-sub">GET/POST /reset-password</div>
+            </div>
+            <div class="node" id="n-usercontroller" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-usercontroller"></span>
+              <div class="node-title" style="font-size:10px;">UserController</div>
+              <div class="node-sub">/users · /users/me</div>
+            </div>
+          </div>
+        </div>
+        <div class="section purple">
+          <span class="section-title">Controllers · Logs</span>
+          <div class="layer-row">
+            <div class="node" id="n-logcontroller">
+              <span class="step-badge" id="sb-logcontroller"></span>
+              <span class="node-icon">📋</span>
+              <div class="node-title">LogController</div>
+              <div class="node-sub">/api/v1/logs/summarize</div>
+              <span class="badge purple">Admin only</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONNECTOR ARROWS -->
+    <div class="connector-row">
+      <div class="connector-cell"></div>
+      <div class="connector-cell purple"></div>
+    </div>
+
+    <!-- SERVICES -->
+    <div class="layer">
+      <div class="two-col">
+        <div class="section blue">
+          <span class="section-title">Services · User</span>
+          <div class="layer-row" style="gap:6px;">
+            <div class="node" id="n-userservice" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-userservice"></span>
+              <div class="node-title" style="font-size:10px;">UserService</div>
+              <div class="node-sub">CRUD · bcrypt</div>
+            </div>
+            <div class="node" id="n-emailverificationservice" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-emailverificationservice"></span>
+              <div class="node-title" style="font-size:10px;">EmailVerificationService</div>
+              <div class="node-sub">Token generation</div>
+            </div>
+            <div class="node" id="n-emailservice" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-emailservice"></span>
+              <div class="node-title" style="font-size:10px;">EmailService</div>
+              <div class="node-sub">SMTP send</div>
+            </div>
+            <div class="node" id="n-passwordresetservice" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-passwordresetservice"></span>
+              <div class="node-title" style="font-size:10px;">PasswordResetService</div>
+              <div class="node-sub">Token · reset flow</div>
+            </div>
+          </div>
+        </div>
+        <div class="section purple">
+          <span class="section-title">Services · Logs</span>
+          <div class="layer-row" style="gap:6px;">
+            <div class="node" id="n-logreaderservice" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-logreaderservice"></span>
+              <div class="node-title" style="font-size:10px;">LogReaderService</div>
+              <div class="node-sub">File reading</div>
+            </div>
+            <div class="node" id="n-logsanitizerservice" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-logsanitizerservice"></span>
+              <div class="node-title" style="font-size:10px;">LogSanitizerService</div>
+              <div class="node-sub">PII scrubbing</div>
+            </div>
+            <div class="node" id="n-logsummarizerservice" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-logsummarizerservice"></span>
+              <div class="node-title" style="font-size:10px;">LogSummarizerService</div>
+              <div class="node-sub">AI summarization</div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:center;height:28px;position:relative;margin-top:4px;">
+            <svg viewBox="0 0 200 28" style="width:50%;height:100%;overflow:visible;">
+              <line x1="100" y1="0" x2="100" y2="24" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.4"/>
+              <polygon points="97,20 103,20 100,26" fill="#a78bfa" opacity="0.5"/>
+              <text x="108" y="14" fill="#a78bfa" font-size="8" font-family="JetBrains Mono" opacity="0.5">optional</text>
+            </svg>
+          </div>
+          <div class="layer-row">
+            <div class="node" id="n-openai" style="padding:8px 12px;">
+              <span class="step-badge" id="sb-openai"></span>
+              <span class="node-icon">🤖</span>
+              <div class="node-title">OpenAI API</div>
+              <div class="node-sub">GPT log summaries</div>
+              <span class="badge purple">External</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONNECTOR -->
+    <div class="connector-row">
+      <div class="connector-cell"></div>
+      <div class="connector-cell invisible"></div>
+    </div>
+
+    <!-- REPOSITORIES + CLEANUP -->
+    <div class="layer">
+      <div class="two-col">
+        <div class="section green">
+          <span class="section-title">Repositories</span>
+          <div class="layer-row" style="gap:6px;">
+            <div class="node" id="n-userrepo" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-userrepo"></span>
+              <div class="node-title" style="font-size:10px;">UserRepository</div>
+              <div class="node-sub">JPA · User entity</div>
+            </div>
+            <div class="node" id="n-emailtokenrepo" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-emailtokenrepo"></span>
+              <div class="node-title" style="font-size:10px;">EmailVerificationToken<br>Repository</div>
+              <div class="node-sub">Token store</div>
+            </div>
+            <div class="node" id="n-passwordtokenrepo" style="min-width:80px;padding:8px 10px;">
+              <span class="step-badge" id="sb-passwordtokenrepo"></span>
+              <div class="node-title" style="font-size:10px;">PasswordResetToken<br>Repository</div>
+              <div class="node-sub">Token store</div>
+            </div>
+          </div>
+        </div>
+        <div class="section orange">
+          <span class="section-title">Background Tasks</span>
+          <div class="layer-row">
+            <div class="node" id="n-tokencleanup">
+              <span class="step-badge" id="sb-tokencleanup"></span>
+              <span class="node-icon">⏰</span>
+              <div class="node-title">TokenCleanupService</div>
+              <div class="node-sub">@Scheduled<br>Expired token cleanup</div>
+              <span class="badge orange">Cron</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow"></div>
+
+    <!-- DATABASE -->
+    <div class="layer">
+      <div class="layer-row">
+        <div class="node" id="n-db">
+          <span class="step-badge" id="sb-db"></span>
+          <span class="node-icon">🗄️</span>
+          <div class="node-title">PostgreSQL</div>
+          <div class="node-sub">prod · H2 for local dev</div>
+          <span class="badge green">Flyway migrations</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /diagram -->
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot blue"></div> User flow</div>
+    <div class="legend-item"><div class="legend-dot purple"></div> Log flow</div>
+    <div class="legend-item"><div class="legend-dot green"></div> Data layer</div>
+    <div class="legend-item"><div class="legend-dot orange"></div> Background / Security</div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+
+// Smooth scroll — exponential lerp, never overshoots, chains across rapid clicks
+let _scrollRaf = null;
+let _scrollCurrent = window.scrollY;
+let _scrollTarget = window.scrollY;
+
+function smoothScrollTo(target) {
+  _scrollTarget = target;
+  if (_scrollRaf) return;
+  function step() {
+    const diff = _scrollTarget - _scrollCurrent;
+    if (Math.abs(diff) < 0.5) {
+      _scrollCurrent = _scrollTarget;
+      window.scrollTo(0, _scrollCurrent);
+      _scrollRaf = null;
+      return;
+    }
+    _scrollCurrent += diff * 0.1;
+    window.scrollTo(0, _scrollCurrent);
+    _scrollRaf = requestAnimationFrame(step);
+  }
+  _scrollRaf = requestAnimationFrame(step);
+}
+
+// Flow definitions: each step = { nodes: [id,...], color, text }
+const flows = {
+  none: { color: 'none', steps: [] },
+
+  register: { color: 'blue', steps: [
+    { nodes: ['n-client'],                    text: 'User submits the registration form from the browser' },
+    { nodes: ['n-ratelimit'],                 text: 'RateLimitFilter checks the IP hasn\'t exceeded the request threshold' },
+    { nodes: ['n-security'],                  text: 'SecurityFilterChain allows /register through as a public endpoint' },
+    { nodes: ['n-registrationcontroller'],    text: 'RegistrationController validates input (@Valid + BindingResult) and checks for duplicate username and email — duplicate checks are here, not in UserService' },
+    { nodes: ['n-userservice'],               text: 'UserService bcrypt-encodes the password and saves the new user (role=USER, verified=false)' },
+    { nodes: ['n-userrepo'],                  text: 'UserRepository persists the new user — this happens before the verification token is created' },
+    { nodes: ['n-emailverificationservice'],  text: 'EmailVerificationService generates a UUID token, SHA-256 hashes it, and upserts the hash to the token repository' },
+    { nodes: ['n-emailtokenrepo'],            text: 'EmailVerificationTokenRepository persists the token hash (raw token is never stored)' },
+    { nodes: ['n-emailservice'],              text: 'EmailService sends the verification email; failures are caught and logged inside EmailVerificationService — account is already created either way' },
+    { nodes: ['n-db'],                        text: 'PostgreSQL holds the user row and the token row; controller redirects to /login?verifyEmail' },
+  ]},
+
+  login: { color: 'purple', steps: [
+    { nodes: ['n-client'],          text: 'User submits the login form' },
+    { nodes: ['n-ratelimit'],       text: 'RateLimitFilter checks IP throttle' },
+    { nodes: ['n-security'],        text: 'SecurityFilterChain intercepts the form-login POST and triggers UserDetailsService to load the account' },
+    { nodes: ['n-userrepo'],        text: 'UserRepository.findByUsername() is called by UserDetailsService — verified=false maps to disabled=true, blocking unverified logins' },
+    { nodes: ['n-db'],              text: 'PostgreSQL returns the user record; SecurityFilterChain BCrypt-checks the password and verifies the account is not disabled' },
+    { nodes: ['n-pagecontroller'],  text: 'On success, loginSuccessHandler (defined in SecurityConfig) redirects ADMIN → /admin, USER → /user — those routes are served by PageController' },
+  ]},
+
+  verify: { color: 'green', steps: [
+    { nodes: ['n-client'],                      text: 'User clicks the verification link in their email (GET /verify-email?token=...)' },
+    { nodes: ['n-ratelimit'],                   text: 'RateLimitFilter passes the request through' },
+    { nodes: ['n-security'],                    text: 'SecurityFilterChain allows /verify-email as a public endpoint' },
+    { nodes: ['n-emailverificationcontroller'], text: 'EmailVerificationController receives the token from the query param' },
+    { nodes: ['n-emailverificationservice'],    text: 'EmailVerificationService looks up the token, checks it\'s not expired, marks the user as verified=true' },
+    { nodes: ['n-emailtokenrepo'],              text: 'EmailVerificationTokenRepository: token is found by SHA-256 hash, then marked setUsed(true) and saved — not deleted; TokenCleanupService handles deletion at 2am' },
+    { nodes: ['n-userrepo'],                    text: 'UserRepository saves the updated user with verified=true' },
+    { nodes: ['n-db'],                          text: 'PostgreSQL persists the verified status. User can now log in.' },
+  ]},
+
+  forgot: { color: 'orange', steps: [
+    { nodes: ['n-client'],                   text: 'User submits the forgot-password form with username + email' },
+    { nodes: ['n-ratelimit'],                text: 'RateLimitFilter checks IP throttle' },
+    { nodes: ['n-security'],                 text: 'SecurityFilterChain allows /forgot-password as a public endpoint' },
+    { nodes: ['n-forgotpasswordcontroller'], text: 'ForgotPasswordController receives POST /forgot-password' },
+    { nodes: ['n-userservice'],              text: 'UserService.findByUsernameAndEmail() validates the account exists' },
+    { nodes: ['n-passwordresetservice'],     text: 'PasswordResetService generates a UUID reset token, SHA-256 hashes it, and upserts the hash to the token repository' },
+    { nodes: ['n-passwordtokenrepo'],        text: 'PasswordResetTokenRepository persists the token hash — this happens before the email is sent' },
+    { nodes: ['n-emailservice'],             text: 'EmailService sends the reset email with the raw token link; exceptions propagate to the controller (unlike the register flow, which swallows them)' },
+    { nodes: ['n-db'],                       text: 'PostgreSQL stores the password reset token row' },
+  ]},
+
+  reset: { color: 'pink', steps: [
+    { nodes: ['n-client'],                   text: 'User clicks the reset link from email, then submits new password' },
+    { nodes: ['n-ratelimit'],                text: 'RateLimitFilter checks IP throttle' },
+    { nodes: ['n-security'],                 text: 'SecurityFilterChain allows /reset-password as public' },
+    { nodes: ['n-resetpasswordcontroller'],  text: 'ResetPasswordController receives POST /reset-password with token + new password' },
+    { nodes: ['n-passwordresetservice'],     text: 'PasswordResetService validates the token (exists, not used, not expired), then bcrypt-encodes the new password and calls userRepo directly — UserService is not involved' },
+    { nodes: ['n-userrepo'],                 text: 'UserRepository saves the user with the new bcrypt-hashed password — this happens before the token is marked used' },
+    { nodes: ['n-passwordtokenrepo'],        text: 'PasswordResetTokenRepository marks the token setUsed(true) and saves it — not deleted; TokenCleanupService handles deletion at 2am' },
+    { nodes: ['n-db'],                       text: 'PostgreSQL persists the updated password. User is redirected to login.' },
+  ]},
+
+  usercrud: { color: 'yellow', steps: [
+    { nodes: ['n-client'],         text: 'Admin or authenticated user makes a request to /users or /users/me' },
+    { nodes: ['n-ratelimit'],      text: 'RateLimitFilter checks IP throttle' },
+    { nodes: ['n-security'],       text: 'SecurityFilterChain checks session authentication' },
+    { nodes: ['n-usercontroller'], text: 'UserController routes the request — admin endpoints use @PreAuthorize("hasRole(ADMIN)"), /me endpoints use @AuthenticationPrincipal' },
+    { nodes: ['n-userservice'],    text: 'UserService handles the operation: findAll, findById, create, updateWithPassword, or deleteById — with duplicate checks' },
+    { nodes: ['n-userrepo'],       text: 'UserRepository executes the JPA query against the database' },
+    { nodes: ['n-db'],             text: 'PostgreSQL returns or updates the user data. Response mapped to UserResponse DTO.' },
+  ]},
+
+  logsummary: { color: 'purple', steps: [
+    { nodes: ['n-client'],               text: 'Admin calls GET /api/v1/logs/summarize with optional filters (time range, log level, action type, userId)' },
+    { nodes: ['n-ratelimit'],            text: 'RateLimitFilter checks IP throttle' },
+    { nodes: ['n-security'],             text: 'SecurityFilterChain verifies admin session' },
+    { nodes: ['n-logcontroller'],        text: 'LogController parses and validates query params, validates time range ordering' },
+    { nodes: ['n-logreaderservice'],     text: 'LogReaderService reads log entries from the filesystem within the time window' },
+    { nodes: ['n-logsanitizerservice'],  text: 'LogSanitizerService scrubs PII from the log entries before any further processing' },
+    { nodes: ['n-logsummarizerservice'], text: 'LogSummarizerService builds stats (counts, levels, action types) and optionally calls OpenAI' },
+    { nodes: ['n-openai'],               text: 'OpenAI API generates a human-readable summary of the sanitized log data (optional, if configured)' },
+  ]},
+};
+
+let currentFlow = 'none';
+let currentStep = -1;
+let allNodes = [];
+
+function getAllNodeIds() {
+  return Array.from(document.querySelectorAll('.node')).map(n => n.id).filter(Boolean);
+}
+
+function clearAll() {
+  getAllNodeIds().forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = 'node' + (el.className.includes('style') ? '' : '');
+    // preserve inline style
+    el.classList.remove('highlight-blue','highlight-purple','highlight-green','highlight-orange','highlight-pink','highlight-yellow');
+    const sb = el.querySelector('.step-badge');
+    if (sb) sb.textContent = '';
+  });
+  document.body.classList.remove('flow-active');
+  document.getElementById('stepDesc').classList.remove('active');
+  document.getElementById('stepNum').textContent = '—';
+  document.getElementById('stepText').textContent = 'Select a flow below to see it light up step by step';
+}
+
+function applyStep(flowKey, stepIdx) {
+  const flow = flows[flowKey];
+  if (!flow || flow.steps.length === 0) { clearAll(); return; }
+
+  document.body.classList.add('flow-active');
+
+  // Clear previous highlights
+  getAllNodeIds().forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('highlight-blue','highlight-purple','highlight-green','highlight-orange','highlight-pink','highlight-yellow');
+    const sb = el.querySelector('.step-badge');
+    if (sb) sb.textContent = '';
+  });
+
+  // Apply all steps up to and including current
+  for (let i = 0; i <= stepIdx; i++) {
+    const step = flow.steps[i];
+    step.nodes.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('highlight-' + flow.color);
+      const sb = el.querySelector('.step-badge');
+      if (sb) sb.textContent = i + 1;
+    });
+  }
+
+  // Scroll to the current step's parent layer/section, not the node itself
+  const currentNodes = flow.steps[stepIdx].nodes;
+  if (currentNodes.length === 0) {
+    smoothScrollTo(0);
+  } else {
+    const target = document.getElementById(currentNodes[0]);
+    if (target) {
+      // Walk up to the nearest .section first (the coloured box grouping),
+      // then .layer (the full row), so nodes sharing a box never cause a micro-scroll
+      const scrollAnchor = target.closest('.section') || target.closest('.layer') || target;
+      const topBar = document.getElementById('stepDesc');
+      const offset = topBar ? topBar.offsetHeight + 80 : 140;
+      const targetTop = scrollAnchor.getBoundingClientRect().top + window.scrollY - offset;
+      smoothScrollTo(targetTop);
+    }
+  }
+
+  // Update description
+  const step = flow.steps[stepIdx];
+  const desc = document.getElementById('stepDesc');
+  const num  = document.getElementById('stepNum');
+  const txt  = document.getElementById('stepText');
+  desc.classList.add('active');
+  num.textContent = stepIdx + 1;
+  txt.textContent = step.text;
+}
+
+function setFlow(flowKey) {
+  // Update buttons
+  document.querySelectorAll('.flow-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-flow="${flowKey}"]`).classList.add('active');
+
+  currentFlow = flowKey;
+  currentStep = -1;
+
+  if (flowKey === 'none') { clearAll(); updateNavButtons(); return; }
+
+  // Start at step 0
+  currentStep = 0;
+  applyStep(flowKey, currentStep);
+  updateNavButtons();
+}
+
+// Click on diagram nodes to advance step
+document.querySelectorAll('.node').forEach(node => {
+  node.addEventListener('click', () => {
+    if (currentFlow === 'none') return;
+    const flow = flows[currentFlow];
+    if (!flow || flow.steps.length === 0) return;
+    currentStep = Math.min(currentStep + 1, flow.steps.length - 1);
+    applyStep(currentFlow, currentStep);
+    updateNavButtons();
+  });
+});
+
+// Flow buttons
+document.querySelectorAll('.flow-btn').forEach(btn => {
+  btn.addEventListener('click', () => setFlow(btn.dataset.flow));
+});
+
+// Step nav function for buttons
+function stepNav(dir) {
+  if (currentFlow === 'none') return;
+  const flow = flows[currentFlow];
+  if (!flow || flow.steps.length === 0) return;
+  if (dir === -1 && currentStep === 0) {
+    setFlow('none');
+    smoothScrollTo(0);
+    return;
+  }
+  currentStep = Math.min(Math.max(currentStep + dir, 0), flow.steps.length - 1);
+  applyStep(currentFlow, currentStep);
+  updateNavButtons();
+}
+
+function updateNavButtons() {
+  const prev = document.getElementById('btnPrev');
+  const next = document.getElementById('btnNext');
+  if (!prev || !next) return;
+  const flow = flows[currentFlow];
+  const total = flow && flow.steps.length ? flow.steps.length : 0;
+  prev.style.color = (currentFlow === 'none') ? 'var(--muted)' : 'var(--text)';
+  prev.style.opacity = (currentFlow === 'none') ? '0.3' : '1';
+  next.style.color = (currentFlow === 'none' || currentStep >= total - 1) ? 'var(--muted)' : 'var(--text)';
+  next.style.opacity = (currentFlow === 'none' || currentStep >= total - 1) ? '0.3' : '1';
+}
+
+// Keyboard: arrow keys to step through
+document.addEventListener('keydown', e => {
+  if (currentFlow === 'none') return;
+  const flow = flows[currentFlow];
+  if (!flow) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    currentStep = Math.min(currentStep + 1, flow.steps.length - 1);
+    applyStep(currentFlow, currentStep);
+    updateNavButtons();
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    if (currentStep === 0) {
+      setFlow('none');
+      smoothScrollTo(0);
+    } else {
+      currentStep = Math.max(currentStep - 1, 0);
+      applyStep(currentFlow, currentStep);
+      updateNavButtons();
+    }
+  }
+});
+
+// Initial state
+clearAll();
+
+// Theme toggle
+function toggleTheme() {
+  const html = document.documentElement;
+  const btn  = document.getElementById('themeToggle');
+  if (html.getAttribute('data-theme') === 'dark') {
+    html.removeAttribute('data-theme');
+    localStorage.setItem('uma-theme', 'light');
+    btn.textContent = 'dark';
+  } else {
+    html.setAttribute('data-theme', 'dark');
+    localStorage.setItem('uma-theme', 'dark');
+    btn.textContent = 'light';
+  }
+}
+
+(function() {
+  if (localStorage.getItem('uma-theme') === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('themeToggle').textContent = 'light';
+  }
+})();
+</script>
+<button id="themeToggle" onclick="toggleTheme()">dark</button>
+
+<a href="../index.html" style="
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--text);
+  border: 1px solid var(--node-border);
+  background: var(--node-bg);
+  padding: 8px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  transition: color 0.2s, border-color 0.2s;
+  z-index: 100;
+">&#8592; portfolio</a>
+
+</body>
+</html>
