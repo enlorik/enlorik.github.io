@@ -106,8 +106,10 @@ projects.forEach((p,i)=>{
 });
 function applyDots(){
  const A=mode==='light'?[214,176,170]:[160,122,116];
- const B=mode==='light'?[180,124,116]:[122,64,58];
- const col=tt=>'#'+A.map((v,k)=>Math.round(v+(B[k]-v)*tt).toString(16).padStart(2,'0')).join('');
+ const M=mode==='light'?[190,120,112]:[148,92,85];
+ const B=mode==='light'?[180,122,114]:[120,62,56];
+ const mix=(x,y,t)=>'#'+x.map((v,k)=>Math.round(v+(y[k]-v)*t).toString(16).padStart(2,'0')).join('');
+ const col=tt=>tt<=0.5?mix(A,M,tt*2):mix(M,B,(tt-0.5)*2);
  const n=projects.length;
  [...rail.children].forEach((b,i)=>{const t=n>1?i/(n-1):0;b.style.setProperty('--dot',col(t));if(i<n-1)b.style.setProperty('--dotnext',col((i+1)/(n-1)));});
 }
