@@ -109,7 +109,7 @@ function applyDots(){
  const B=mode==='light'?[180,124,116]:[122,64,58];
  const col=tt=>'#'+A.map((v,k)=>Math.round(v+(B[k]-v)*tt).toString(16).padStart(2,'0')).join('');
  const n=projects.length;
- [...rail.children].forEach((b,i)=>{const t=n>1?i/(n-1):0;b.style.setProperty('--dot',col(t));if(i<n-1)b.setProperty?b.style.setProperty('--dotnext',col((i+1)/(n-1))):0;});
+ [...rail.children].forEach((b,i)=>{const t=n>1?i/(n-1):0;b.style.setProperty('--dot',col(t));if(i<n-1)b.style.setProperty('--dotnext',col((i+1)/(n-1)));});
 }
 const detail=document.querySelector('#detail'),dc=document.querySelector('#dcontent');
 let cur=-1,animating=false;
