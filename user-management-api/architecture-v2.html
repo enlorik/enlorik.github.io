@@ -164,9 +164,18 @@
   }
   #themeToggle:hover { border-color: var(--text); color: var(--text); }
   @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } .connector-row { grid-template-columns: 1fr; } .node { min-width: 90px; } }
+  html[data-embed] body{background:none!important}
+  html[data-embed] body::before{display:none}
+  html[data-embed] .wrapper{padding-top:0;max-width:100%}
+  html[data-embed] header{display:none}
+  html[data-embed] .step-desc{position:sticky;top:0;border-radius:16px;margin-bottom:10px;min-height:0;padding:8px 12px;background:var(--surface)}
+  html[data-embed] #themeToggle,html[data-embed] a[href="../index.html"]{display:none}
+  html[data-embed] body{padding:0 2px 8px}
 </style>
 </head>
 <body>
+<script>if(location.search.indexOf('embed')!==-1)document.documentElement.setAttribute('data-embed','1');</script>
+
 <div class="wrapper">
 
   <header>
