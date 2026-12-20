@@ -1,6 +1,6 @@
-import {prepareLens,lensResult} from './lens-state.mjs';
-import {sampleOpticalRay,rimLighting} from './optical-profile.mjs';
-import {createRayCache,rayAt} from './ray-cache.mjs';
+import {prepareLens,lensResult} from './lens-state.mjs?v=58';
+import {sampleOpticalRay,rimLighting} from './optical-profile.mjs?v=58';
+import {createRayCache,rayAt} from './ray-cache.mjs?v=58';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const mix=(a,b,t)=>a+(b-a)*t;
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};

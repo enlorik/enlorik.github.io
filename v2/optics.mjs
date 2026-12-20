@@ -1,8 +1,8 @@
-import {getMaterial} from './presets.mjs';
-import {cpuSceneBackend} from './cpu-renderer.mjs';
-export {renderLens,cpuSceneBackend,createCachedCpuBackend} from './cpu-renderer.mjs';
-export {lensSample,rimLighting} from './optical-profile.mjs';
-export {luminance,contrastRatio,touchColor,resolveAppearance,APPEARANCE_POLICY} from './appearance.mjs';
+import {getMaterial} from './presets.mjs?v=58';
+import {cpuSceneBackend} from './cpu-renderer.mjs?v=58';
+export {renderLens,cpuSceneBackend,createCachedCpuBackend} from './cpu-renderer.mjs?v=58';
+export {lensSample,rimLighting} from './optical-profile.mjs?v=58';
+export {luminance,contrastRatio,touchColor,resolveAppearance,APPEARANCE_POLICY} from './appearance.mjs?v=58';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 // Explicit application-owned scene canvas; does not capture arbitrary DOM.
 export function mountGlassOptics(stage,scene,geometry,{paintScene,opaquePreference=false,backend=cpuSceneBackend,cacheScene=false}={}){

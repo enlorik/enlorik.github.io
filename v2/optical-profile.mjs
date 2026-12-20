@@ -1,5 +1,5 @@
-import {boundary} from './geometry.mjs';
-import {validateOpticalStrength,validateProfile,MATERIAL_LIMITS} from './presets.mjs';
+import {boundary} from './geometry.mjs?v=58';
+import {validateOpticalStrength,validateProfile,MATERIAL_LIMITS} from './presets.mjs?v=58';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const mix=(a,b,t)=>a+(b-a)*t;
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};

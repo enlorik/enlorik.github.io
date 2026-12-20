@@ -1,4 +1,4 @@
-import {sampleOpticalRay} from './optical-profile.mjs';
+import {sampleOpticalRay} from './optical-profile.mjs?v=58';
 // Exact doubles preserve the reference arithmetic. Admit only repeated shapes;
 // an animated resize cannot fill the budget with one-use maps.
 const FIELDS=6, BYTES=FIELDS*Float64Array.BYTES_PER_ELEMENT;

@@ -1,4 +1,4 @@
-import {getMaterial} from './presets.mjs';
+import {getMaterial} from './presets.mjs?v=58';
 // Canonical concentric rounded-rectangle geometry, in CSS pixels.
 export function glassGeometry(width,height,{radius=24,thickness=1.5}={}) {
   if (![width,height,radius,thickness].every(Number.isFinite)||width<=0||height<=0||radius<0||thickness<=0) throw new RangeError('Invalid glass geometry');

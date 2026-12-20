@@ -75,9 +75,9 @@ body[data-theme=dark] h1,body[data-theme=dark] .desc,body[data-theme=dark] .eyeb
  <nav class="rail" id="rail" aria-label="Projects"></nav>
 </div>
 <script type="module">
-import {mountGlassGeometry} from './geometry.mjs';
-import {mountGlassOptics} from './optics.mjs';
-import {mountGlassInteraction} from './interaction.mjs';
+import {mountGlassGeometry} from './geometry.mjs?v=58';
+import {mountGlassOptics} from './optics.mjs?v=58';
+import {mountGlassInteraction} from './interaction.mjs?v=58';
 const stage=document.querySelector('#stage'),scene=document.querySelector('#scene'),btn=document.querySelector('#theme');
 const rail=document.querySelector('#rail'),snap=document.querySelector('#snap');
 const imgs={light:new Image(),dark:new Image()};

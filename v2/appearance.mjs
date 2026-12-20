@@ -1,4 +1,4 @@
-import {relativeLuminance} from './presets.mjs';
+import {relativeLuminance} from './presets.mjs?v=58';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const mix=(a,b,t)=>a+(b-a)*t;
 export const luminance=relativeLuminance;

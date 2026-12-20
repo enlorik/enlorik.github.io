@@ -1,6 +1,6 @@
-import {boundary} from './geometry.mjs';
-import {getMaterial,validateOpticalStrength} from './presets.mjs';
-import {luminance,touchColor,resolveAppearance,APPEARANCE_POLICY} from './appearance.mjs';
+import {boundary} from './geometry.mjs?v=58';
+import {getMaterial,validateOpticalStrength} from './presets.mjs?v=58';
+import {luminance,touchColor,resolveAppearance,APPEARANCE_POLICY} from './appearance.mjs?v=58';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const mix=(a,b,t)=>a+(b-a)*t;
 function read(frame,x,y){
