@@ -111,7 +111,7 @@ h1{background-image:linear-gradient(180deg,var(--head-a) 0%,var(--head-b) 100%)}
 
 @media(min-width:900px){
  .ui{padding:20px 24px;justify-content:flex-start}
- .wrap{width:100%;max-width:none;display:flex;flex-direction:column;gap:14px}
+ .wrap{width:100%;max-width:none;display:flex;flex-direction:column;gap:14px;padding-left:24px}
  .head{padding:0;max-width:none;position:relative;flex-direction:row;align-items:baseline;gap:14px;flex-wrap:wrap}
  .head .eyebrow{letter-spacing:.18em}
  #detail{width:100%}
@@ -136,7 +136,10 @@ h1{background-image:linear-gradient(180deg,var(--head-a) 0%,var(--head-b) 100%)}
  #dcontent{min-height:0!important;height:auto!important}
  .hcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
  #dcontent{transform:none!important}
- .hcards>.detail{grid-column:auto!important;grid-row:auto!important;padding:14px 16px 10px;border-radius:24px;display:flex;flex-direction:column;min-height:0;max-height:none;overflow:visible;margin:0}
+ .hcards>.detail{grid-column:auto!important;grid-row:auto!important;padding:14px 16px 10px;border-radius:24px;display:flex;flex-direction:column;height:520px;min-height:520px;max-height:none;overflow:hidden;margin:0}
+ .hcards .depth:not(.open){display:none!important}
+ .hcards .depth.open{display:block!important;overflow-y:auto}
+ .hcards .hpage.expanded > *{opacity:0!important;max-height:0!important;margin:0!important;padding-top:0;padding-bottom:0}
  .hcards .page{position:static!important;inset:auto!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;height:auto!important}
  .hcards .htrack{display:block!important;width:100%!important;height:auto!important;transform:none!important}
  .hcards .hpage{width:auto!important;height:auto!important;opacity:1!important;transform:none!important;pointer-events:auto!important;padding:0!important;overflow:visible!important;gap:7px!important}
