@@ -33,7 +33,7 @@ export function mountGlassOptics(stage,scene,geometry,{paintScene,opaquePreferen
   if(scheduled)cancelAnimationFrame(scheduled);scheduled=0;if(disposed)return;clearTimeout(appearanceTimer);appearanceTimer=0;geometry.update();syncLayers();
   // The actual painted canvas box defines the source origin, not the stage's
   // border box. This includes fractional offsets, padding and scroll position.
-  const b=scene.getBoundingClientRect(),ratio=Math.min(window.devicePixelRatio||1,1.5);
+  const b=scene.getBoundingClientRect(),ratio=window.devicePixelRatio||1;
   if(!b.width||!b.height)return;
   const w=Math.ceil(b.width*ratio),h=Math.ceil(b.height*ratio),key=JSON.stringify([b.width,b.height,ratio]);
   const scaleX=w/b.width,scaleY=h/b.height;
