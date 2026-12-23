@@ -28,7 +28,7 @@ function render(frame,rect,shape,options={},cache=null){
    const {spec,shade}=rimLighting(q.d,q.nx,q.ny,thickness,lightX,lightY,q.fresnel,reflection);
    if(spec||shade){rgb[0]=mix(rgb[0]*(1-shade),255,spec);rgb[1]=mix(rgb[1]*(1-shade),255,spec);rgb[2]=mix(rgb[2]*(1-shade),255,spec);}
   }
-  if(q.d < -bevel){let lo=0,hi=1;const inkL=luminance(ink);if(!coherent&&contrast(rgb)<4.6){for(let i=0;i<9;i++){const m=(lo+hi)/2,r=mix(rgb[0],tint[0],m),g=mix(rgb[1],tint[1],m),b=mix(rgb[2],tint[2],m);const a=.2126*r+.7152*g+.0722*b;const cr=(Math.max(a,inkL)+.05)/(Math.min(a,inkL)+.05);if(cr>=4.6)hi=m;else lo=m;}rgb[0]=mix(rgb[0],tint[0],hi);rgb[1]=mix(rgb[1],tint[1],hi);rgb[2]=mix(rgb[2],tint[2],hi);}const mr=Math.round(rgb[0]),mg=Math.round(rgb[1]),mb=Math.round(rgb[2]);const ml=.2126*mr+.7152*mg+.0722*mb;minimum=Math.min(minimum,(Math.max(ml,inkL)+.05)/(Math.min(ml,inkL)+.05));}
+  if(q.d < -bevel){let lo=0,hi=1;const inkL=.2126*ink[0]+.7152*ink[1]+.0722*ink[2];if(!coherent&&contrast(rgb)<4.6){for(let i=0;i<9;i++){const m=(lo+hi)/2,r=mix(rgb[0],tint[0],m),g=mix(rgb[1],tint[1],m),b=mix(rgb[2],tint[2],m);const a=.2126*r+.7152*g+.0722*b;const cr=(Math.max(a,inkL)+.05)/(Math.min(a,inkL)+.05);if(cr>=4.6)hi=m;else lo=m;}rgb[0]=mix(rgb[0],tint[0],hi);rgb[1]=mix(rgb[1],tint[1],hi);rgb[2]=mix(rgb[2],tint[2],hi);}const mr=Math.round(rgb[0]),mg=Math.round(rgb[1]),mb=Math.round(rgb[2]);const ml=.2126*mr+.7152*mg+.0722*mb;minimum=Math.min(minimum,(Math.max(ml,inkL)+.05)/(Math.min(ml,inkL)+.05));}
   const k=(y*w+x)*4;pixels[k]=rgb[0];pixels[k+1]=rgb[1];pixels[k+2]=rgb[2];pixels[k+3]=255*smooth(.5-q.d*coverageScale);
  }
  return lensResult(state,pixels,minimum);
