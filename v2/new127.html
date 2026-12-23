@@ -124,6 +124,16 @@ h1{background-image:linear-gradient(180deg,var(--head-a) 0%,var(--head-b) 100%)}
  .hpage{padding:14px 0}
  .detail .kicker{font-size:11.5px}
 }
+
+@media(min-width:900px){
+ #dcontent{min-height:0!important;height:auto!important}
+ .detail{max-width:none}
+ #dcontent .page{position:static!important;inset:auto!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;height:auto!important}
+ #dcontent .htrack{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;width:100%!important;height:auto!important;transform:none!important}
+ #dcontent .hpage{flex:none!important;width:auto!important;height:auto!important;opacity:1!important;transform:none!important;pointer-events:auto!important;padding:6px 0!important;overflow:visible!important;gap:10px!important}
+ #dcontent .hpage > *{opacity:1!important;max-height:none!important}
+ #pdots{display:none!important}
+}
 </style></head><body>
 <canvas class="scene" id="scene" aria-hidden="true"></canvas>
 <div class="snap" id="snap"></div>
